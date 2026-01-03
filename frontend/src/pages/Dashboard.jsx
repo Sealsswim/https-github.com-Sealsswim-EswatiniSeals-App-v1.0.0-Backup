@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { dashboardAPI, lessonsAPI, studentsAPI } from '../lib/api';
+import { dashboardAPI, lessonsAPI, studentsAPI, notificationsAPI } from '../lib/api';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Progress } from '../components/ui/progress';
 import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
 import {
   Users,
   GraduationCap,
@@ -14,6 +15,13 @@ import {
   Clock,
   CheckCircle,
   Loader2,
+  Bell,
+  BellRing,
+  AlertCircle,
+  Info,
+  CheckCircle2,
+  XCircle,
+  RefreshCw,
 } from 'lucide-react';
 import {
   Dialog,
