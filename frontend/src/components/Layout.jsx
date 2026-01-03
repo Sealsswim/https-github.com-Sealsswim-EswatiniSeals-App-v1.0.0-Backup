@@ -56,6 +56,52 @@ export const Layout = ({ children }) => {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifications] = useState([]);
+  const [settings, setSettings] = useState(null);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const logoInputRef = useRef(null);
+
+  useEffect(() => {
+    loadSettings();
+  }, []);
+
+  const loadSettings = async () => {
+    try {
+      const response = await settingsAPI.get();
+      setSettings(response.data);
+    } catch (error) {
+      console.error('Failed to load settings');
+    }
+  };
+
+  const getLogoUrl = () => {
+    if (!settings?.logo_url) return null;
+    if (settings.logo_url.startsWith('http')) return settings.logo_url;
+    return `${BACKEND_URL}${settings.logo_url}`;
+  };
+
+  const handleLogoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Please select a valid image file');
+      return;
+    }
+
+    setUploadingLogo(true);
+    try {
+      const response = await uploadAPI.uploadPhoto(file, 'logo', settings?.id || 'academy');
+      // Update settings with new logo
+      await settingsAPI.update({ ...settings, logo_url: response.data.photo_url });
+      setSettings(prev => ({ ...prev, logo_url: response.data.photo_url }));
+      toast.success('Logo updated successfully');
+    } catch (error) {
+      toast.error('Failed to upload logo');
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -65,6 +111,8 @@ export const Layout = ({ children }) => {
   const getInitials = (name) => {
     return name?.split(' ').map(n => n[0]).join('').toUpperCase() || 'U';
   };
+
+  const logoUrl = getLogoUrl();
 
   return (
     <div className="min-h-screen bg-slate-50">
