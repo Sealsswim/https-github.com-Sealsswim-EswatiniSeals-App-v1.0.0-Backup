@@ -1,0 +1,156 @@
+import React, { useState, useEffect } from 'react';
+import { settingsAPI } from '../lib/api';
+import { Card, CardContent } from '../components/ui/card';
+import { Waves, Mail, Phone, MapPin, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+
+const About = () => {
+  const [settings, setSettings] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadSettings();
+  }, []);
+
+  const loadSettings = async () => {
+    try {
+      const response = await settingsAPI.get();
+      setSettings(response.data);
+    } catch (error) {
+      toast.error('Failed to load settings');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8 animate-fade-in">
+      {/* Hero Section */}
+      <div className="relative rounded-3xl overflow-hidden" data-testid="about-hero">
+        <div 
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage: `url('https://images.unsplash.com/photo-1730244548329-4ae2f4fcaa7c?w=1920')`
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/90 to-primary-900/95" />
+        <div className="relative z-10 px-8 py-16 text-center text-white">
+          <div className="flex justify-center mb-6">
+            {settings?.logo_url ? (
+              <img 
+                src={settings.logo_url} 
+                alt="Academy Logo" 
+                className="h-24 w-24 object-contain rounded-2xl bg-white/10 p-2"
+              />
+            ) : (
+              <div className="w-24 h-24 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                <Waves className="w-12 h-12" />
+              </div>
+            )}
+          </div>
+          <h1 className="font-heading text-4xl md:text-5xl font-bold mb-4">
+            {settings?.academy_name || 'Eswatini Seals Swim Academy'}
+          </h1>
+          <p className="text-lg text-white/80 max-w-2xl mx-auto">
+            Developing champions one stroke at a time
+          </p>
+        </div>
+      </div>
+
+      {/* About Section */}
+      <Card>
+        <CardContent className="p-8">
+          <h2 className="font-heading text-2xl font-bold text-slate-900 mb-4">About Us</h2>
+          <div className="prose prose-slate max-w-none">
+            {settings?.about_text ? (
+              <p className="text-slate-600 leading-relaxed whitespace-pre-line">{settings.about_text}</p>
+            ) : (
+              <p className="text-slate-600 leading-relaxed">
+                Welcome to Eswatini Seals Swim Academy! We are dedicated to developing confident, skilled swimmers 
+                through professional instruction and a passion for aquatic excellence. Our experienced coaches 
+                provide personalized attention to students of all ages and skill levels, from beginners taking 
+                their first strokes to competitive swimmers aiming for excellence.
+              </p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Gallery Section */}
+      {settings?.gallery_images && settings.gallery_images.length > 0 && (
+        <div>
+          <h2 className="font-heading text-2xl font-bold text-slate-900 mb-4">Gallery</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {settings.gallery_images.map((url, index) => (
+              <div key={index} className="aspect-video rounded-xl overflow-hidden">
+                <img 
+                  src={url} 
+                  alt={`Gallery ${index + 1}`}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Contact Section */}
+      <Card>
+        <CardContent className="p-8">
+          <h2 className="font-heading text-2xl font-bold text-slate-900 mb-6">Contact Us</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {settings?.contact_email && (
+              <div className="flex items-center gap-4 p-4 rounded-xl bg-slate-50">
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                  <Mail className="w-6 h-6" />
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Email</p>
+                  <a href={`mailto:${settings.contact_email}`} className="text-slate-900 font-medium hover:text-primary">
+                    {settings.contact_email}
+                  </a>
+                </div>
+              </div>
+            )}
+            
+            {settings?.contact_phone && (
+              <div className="flex items-center gap-4 p-4 rounded-xl bg-slate-50">
+                <div className="w-12 h-12 rounded-xl bg-secondary/20 flex items-center justify-center text-secondary">
+                  <Phone className="w-6 h-6" />
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Phone</p>
+                  <a href={`tel:${settings.contact_phone}`} className="text-slate-900 font-medium hover:text-primary">
+                    {settings.contact_phone}
+                  </a>
+                </div>
+              </div>
+            )}
+            
+            {settings?.address && (
+              <div className="flex items-center gap-4 p-4 rounded-xl bg-slate-50">
+                <div className="w-12 h-12 rounded-xl bg-accent/20 flex items-center justify-center text-accent">
+                  <MapPin className="w-6 h-6" />
+                </div>
+                <div>
+                  <p className="text-sm text-slate-500">Address</p>
+                  <p className="text-slate-900 font-medium">{settings.address}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default About;

@@ -1,0 +1,29 @@
+{
+  "name": "Eswatini Seals Swim Academy",
+  "version": "1.0.0",
+  "status": "LOCKED",
+  "release_date": "2025-01",
+  "lock_policy": {
+    "new_features": false,
+    "ui_changes": false,
+    "workflow_changes": false,
+    "critical_bug_fixes": true
+  },
+  "approved_for": "Operational Use",
+  "components": {
+    "backend": {
+      "framework": "FastAPI",
+      "version": "1.0.0",
+      "database": "MongoDB"
+    },
+    "frontend": {
+      "framework": "React",
+      "version": "1.0.0",
+      "ui_library": "shadcn/ui"
+    }
+  },
+  "credentials": {
+    "admin_email": "admin@eswatiniseals.com",
+    "admin_password": "admin123"
+  }
+}
