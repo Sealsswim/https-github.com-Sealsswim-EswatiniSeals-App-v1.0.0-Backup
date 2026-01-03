@@ -265,11 +265,24 @@ const Coaches = () => {
 
       {/* Add/Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{selectedCoach ? 'Edit Coach' : 'Add New Coach'}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Photo Upload Section */}
+            <div className="flex flex-col items-center gap-3 pb-4 border-b">
+              <Label className="text-center">Coach Photo</Label>
+              <PhotoUpload
+                currentPhotoUrl={formData.photo_url}
+                entityType="coach"
+                entityId={tempCoachId || selectedCoach?.id || `temp-${Date.now()}`}
+                onUploadSuccess={handlePhotoUpload}
+                size="lg"
+              />
+              <p className="text-xs text-slate-500">Click to upload a photo</p>
+            </div>
+
             <div className="space-y-2">
               <Label>Name *</Label>
               <Input
