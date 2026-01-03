@@ -1,8 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { settingsAPI } from '../lib/api';
+import React, { useState, useEffect, useRef } from 'react';
+import { settingsAPI, uploadAPI } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 import { Card, CardContent } from '../components/ui/card';
-import { Waves, Mail, Phone, MapPin, Loader2 } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Waves, Mail, Phone, MapPin, Loader2, Plus, X, Upload, Edit2, Trash2, Image } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '../components/ui/dialog';
 import { toast } from 'sonner';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const About = () => {
   const [settings, setSettings] = useState(null);
