@@ -99,10 +99,34 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogData, setDialogData] = useState({ title: '', items: [] });
+  
+  // Real-time notifications state
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [loadingNotifications, setLoadingNotifications] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const loadNotifications = useCallback(async () => {
+    try {
+      const response = await notificationsAPI.getAll({});
+      setNotifications(response.data.slice(0, 10)); // Show last 10
+      setUnreadCount(response.data.filter(n => !n.read).length);
+    } catch (error) {
+      console.error('Failed to load notifications');
+    }
+  }, []);
 
   useEffect(() => {
     loadDashboardData();
-  }, []);
+    loadNotifications();
+    
+    // Auto-refresh notifications every 30 seconds for real-time updates
+    const interval = setInterval(() => {
+      loadNotifications();
+    }, 30000);
+    
+    return () => clearInterval(interval);
+  }, [loadNotifications]);
 
   const loadDashboardData = async () => {
     try {
