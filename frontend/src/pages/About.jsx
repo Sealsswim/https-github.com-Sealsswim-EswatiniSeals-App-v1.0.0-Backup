@@ -43,6 +43,93 @@ const About = () => {
     }
   };
 
+  const saveSettings = async (newSettings) => {
+    setSaving(true);
+    try {
+      await settingsAPI.update(newSettings);
+      setSettings(newSettings);
+      toast.success('Gallery updated successfully');
+    } catch (error) {
+      toast.error('Failed to update gallery');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAddImageUrl = () => {
+    if (newImageUrl && newImageUrl.trim()) {
+      const updatedSettings = {
+        ...settings,
+        gallery_images: [...(settings.gallery_images || []), newImageUrl.trim()]
+      };
+      saveSettings(updatedSettings);
+      setNewImageUrl('');
+      setGalleryDialogOpen(false);
+    }
+  };
+
+  const handleFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Please select a valid image file');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('File size must be less than 5MB');
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      const response = await uploadAPI.uploadPhoto(file, 'gallery', `gallery-${Date.now()}`);
+      const imageUrl = response.data.photo_url.startsWith('http') 
+        ? response.data.photo_url 
+        : `${BACKEND_URL}${response.data.photo_url}`;
+      
+      const updatedSettings = {
+        ...settings,
+        gallery_images: [...(settings.gallery_images || []), imageUrl]
+      };
+      await saveSettings(updatedSettings);
+      setGalleryDialogOpen(false);
+      toast.success('Image uploaded successfully');
+    } catch (error) {
+      toast.error('Failed to upload image');
+    } finally {
+      setUploadingImage(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleDeleteImage = (index) => {
+    const updatedImages = [...(settings.gallery_images || [])];
+    updatedImages.splice(index, 1);
+    const updatedSettings = { ...settings, gallery_images: updatedImages };
+    saveSettings(updatedSettings);
+  };
+
+  const handleEditImage = (index) => {
+    setEditingIndex(index);
+    setEditImageUrl(settings.gallery_images[index]);
+  };
+
+  const handleSaveEditImage = () => {
+    if (editImageUrl && editImageUrl.trim() && editingIndex !== null) {
+      const updatedImages = [...(settings.gallery_images || [])];
+      updatedImages[editingIndex] = editImageUrl.trim();
+      const updatedSettings = { ...settings, gallery_images: updatedImages };
+      saveSettings(updatedSettings);
+      setEditingIndex(null);
+      setEditImageUrl('');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
