@@ -192,22 +192,160 @@ const About = () => {
       </Card>
 
       {/* Gallery Section */}
-      {settings?.gallery_images && settings.gallery_images.length > 0 && (
-        <div>
-          <h2 className="font-heading text-2xl font-bold text-slate-900 mb-4">Gallery</h2>
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-heading text-2xl font-bold text-slate-900">Gallery</h2>
+          {isAdmin() && (
+            <Button 
+              onClick={() => setGalleryDialogOpen(true)} 
+              className="btn-primary"
+              data-testid="add-gallery-image-btn"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Image
+            </Button>
+          )}
+        </div>
+        
+        {settings?.gallery_images && settings.gallery_images.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {settings.gallery_images.map((url, index) => (
-              <div key={index} className="aspect-video rounded-xl overflow-hidden">
+              <div key={index} className="relative aspect-video rounded-xl overflow-hidden group" data-testid={`gallery-image-${index}`}>
                 <img 
                   src={url} 
                   alt={`Gallery ${index + 1}`}
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                 />
+                {isAdmin() && (
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => handleEditImage(index)}
+                      data-testid={`edit-gallery-${index}`}
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => handleDeleteImage(index)}
+                      data-testid={`delete-gallery-${index}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="text-center py-12 bg-slate-50 rounded-xl">
+            <Image className="w-12 h-12 mx-auto mb-3 text-slate-300" />
+            <p className="text-slate-400">No gallery images yet</p>
+            {isAdmin() && (
+              <Button 
+                variant="outline" 
+                className="mt-4"
+                onClick={() => setGalleryDialogOpen(true)}
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add First Image
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Add Gallery Image Dialog */}
+      <Dialog open={galleryDialogOpen} onOpenChange={setGalleryDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Gallery Image</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={handleFileUpload}
+              className="hidden"
+              data-testid="gallery-file-input"
+            />
+            
+            <div 
+              className="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center cursor-pointer hover:border-primary transition-colors"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {uploadingImage ? (
+                <Loader2 className="w-8 h-8 mx-auto animate-spin text-primary" />
+              ) : (
+                <>
+                  <Upload className="w-8 h-8 mx-auto text-slate-400 mb-2" />
+                  <p className="text-sm text-slate-500">Click to upload an image</p>
+                  <p className="text-xs text-slate-400 mt-1">JPEG, PNG, WebP, GIF (max 5MB)</p>
+                </>
+              )}
+            </div>
+
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white px-2 text-slate-400">Or enter URL</span>
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <Input
+                value={newImageUrl}
+                onChange={(e) => setNewImageUrl(e.target.value)}
+                placeholder="https://example.com/image.jpg"
+                data-testid="gallery-url-input"
+              />
+              <Button onClick={handleAddImageUrl} disabled={!newImageUrl.trim()}>
+                Add
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Gallery Image Dialog */}
+      <Dialog open={editingIndex !== null} onOpenChange={(open) => !open && setEditingIndex(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Gallery Image</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {editingIndex !== null && settings?.gallery_images?.[editingIndex] && (
+              <div className="aspect-video rounded-lg overflow-hidden bg-slate-100">
+                <img 
+                  src={editImageUrl || settings.gallery_images[editingIndex]} 
+                  alt="Preview"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+            <Input
+              value={editImageUrl}
+              onChange={(e) => setEditImageUrl(e.target.value)}
+              placeholder="Enter new image URL"
+              data-testid="edit-gallery-url-input"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingIndex(null)}>
+              Cancel
+            </Button>
+            <Button onClick={handleSaveEditImage} disabled={saving}>
+              {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Save
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Contact Section */}
       <Card>
