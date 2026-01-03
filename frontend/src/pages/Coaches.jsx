@@ -50,8 +50,10 @@ const Coaches = () => {
     specialization: '',
     bio: '',
     status: 'active',
+    photo_url: '',
   });
   const [submitting, setSubmitting] = useState(false);
+  const [tempCoachId, setTempCoachId] = useState(null);
 
   useEffect(() => {
     loadCoaches();
