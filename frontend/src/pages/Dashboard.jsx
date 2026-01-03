@@ -230,6 +230,72 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
+      {/* Header with Refresh */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-heading font-bold text-slate-900">Dashboard</h1>
+          <p className="text-slate-500">Welcome back! Here's your academy overview.</p>
+        </div>
+        <Button 
+          variant="outline" 
+          onClick={handleRefresh} 
+          disabled={refreshing}
+          data-testid="refresh-dashboard-btn"
+        >
+          <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+          Refresh
+        </Button>
+      </div>
+
+      {/* Real-time Alerts Panel */}
+      <Card className="border-l-4 border-l-primary" data-testid="alerts-panel">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-lg font-heading flex items-center gap-2">
+              {unreadCount > 0 ? (
+                <BellRing className="w-5 h-5 text-primary animate-pulse" />
+              ) : (
+                <Bell className="w-5 h-5 text-primary" />
+              )}
+              Real-time Alerts
+              {unreadCount > 0 && (
+                <Badge variant="destructive" className="ml-2" data-testid="unread-count">
+                  {unreadCount} new
+                </Badge>
+              )}
+            </CardTitle>
+            {unreadCount > 0 && (
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={handleMarkAllRead}
+                data-testid="mark-all-read-btn"
+              >
+                Mark all read
+              </Button>
+            )}
+          </div>
+        </CardHeader>
+        <CardContent>
+          {notifications.length === 0 ? (
+            <div className="text-center py-6 text-slate-400">
+              <Bell className="w-10 h-10 mx-auto mb-2 opacity-50" />
+              <p>No notifications yet</p>
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {notifications.map((notification) => (
+                <NotificationItem
+                  key={notification.id}
+                  notification={notification}
+                  onMarkRead={handleMarkNotificationRead}
+                />
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
