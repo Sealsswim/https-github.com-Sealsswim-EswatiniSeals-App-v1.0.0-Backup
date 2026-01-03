@@ -120,8 +120,10 @@ const Coaches = () => {
       specialization: '',
       bio: '',
       status: 'active',
+      photo_url: '',
     });
     setSelectedCoach(null);
+    setTempCoachId(`temp-${Date.now()}`); // Generate new temp ID for photo upload
   };
 
   const openEditDialog = (coach) => {
@@ -133,8 +135,14 @@ const Coaches = () => {
       specialization: coach.specialization || '',
       bio: coach.bio || '',
       status: coach.status,
+      photo_url: coach.photo_url || '',
     });
+    setTempCoachId(coach.id); // Use existing ID for photo upload
     setDialogOpen(true);
+  };
+
+  const handlePhotoUpload = (photoUrl) => {
+    setFormData(prev => ({ ...prev, photo_url: photoUrl }));
   };
 
   const filteredCoaches = coaches.filter((coach) =>
