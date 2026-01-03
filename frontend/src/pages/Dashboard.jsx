@@ -146,6 +146,36 @@ const Dashboard = () => {
     }
   };
 
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await Promise.all([loadDashboardData(), loadNotifications()]);
+    setRefreshing(false);
+    toast.success('Dashboard refreshed');
+  };
+
+  const handleMarkNotificationRead = async (id) => {
+    try {
+      await notificationsAPI.markRead(id);
+      setNotifications(prev => 
+        prev.map(n => n.id === id ? { ...n, read: true } : n)
+      );
+      setUnreadCount(prev => Math.max(0, prev - 1));
+    } catch (error) {
+      toast.error('Failed to mark notification as read');
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await notificationsAPI.markAllRead();
+      setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+      setUnreadCount(0);
+      toast.success('All notifications marked as read');
+    } catch (error) {
+      toast.error('Failed to mark all as read');
+    }
+  };
+
   const handleStatClick = async (type) => {
     try {
       let items = [];
