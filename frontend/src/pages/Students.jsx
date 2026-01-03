@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { studentsAPI, programsAPI, locationsAPI } from '../lib/api';
+import { studentsAPI, programsAPI, locationsAPI, uploadAPI } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -8,6 +8,7 @@ import { Label } from '../components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Progress } from '../components/ui/progress';
+import { PhotoUpload } from '../components/PhotoUpload';
 import {
   Dialog,
   DialogContent,
@@ -30,8 +31,104 @@ import {
   TableHeader,
   TableRow,
 } from '../components/ui/table';
-import { Plus, Search, Loader2, User, Filter, X } from 'lucide-react';
+import { Plus, Search, Loader2, User, Filter, X, Camera } from 'lucide-react';
 import { toast } from 'sonner';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+
+// Clickable Photo Avatar Component for list items
+const ClickablePhotoAvatar = ({ student, onPhotoUpdate, canEdit }) => {
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = React.useRef(null);
+
+  const getPhotoUrl = (url) => {
+    if (!url) return null;
+    if (url.startsWith('http')) return url;
+    return `${BACKEND_URL}${url}`;
+  };
+
+  const handleFileChange = async (e) => {
+    e.stopPropagation();
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Please select a valid image file');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('File size must be less than 5MB');
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const response = await uploadAPI.uploadPhoto(file, 'student', student.id);
+      toast.success('Photo updated successfully');
+      if (onPhotoUpdate) {
+        onPhotoUpdate(student.id, response.data.photo_url);
+      }
+    } catch (error) {
+      toast.error('Failed to upload photo');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleClick = (e) => {
+    if (canEdit) {
+      e.stopPropagation();
+      fileInputRef.current?.click();
+    }
+  };
+
+  const photoUrl = getPhotoUrl(student.photo_url);
+
+  return (
+    <div className="relative group">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        onChange={handleFileChange}
+        onClick={(e) => e.stopPropagation()}
+        className="hidden"
+        data-testid={`student-photo-input-${student.id}`}
+      />
+      <div 
+        className={`w-10 h-10 rounded-full overflow-hidden flex items-center justify-center ${canEdit ? 'cursor-pointer' : ''}`}
+        onClick={handleClick}
+        data-testid={`student-avatar-${student.id}`}
+      >
+        {uploading ? (
+          <div className="w-full h-full bg-primary/10 flex items-center justify-center">
+            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+          </div>
+        ) : photoUrl ? (
+          <img 
+            src={photoUrl} 
+            alt={student.name} 
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-sm">
+            {student.name.split(' ').map(n => n[0]).join('')}
+          </div>
+        )}
+      </div>
+      {canEdit && !uploading && (
+        <div 
+          className="absolute inset-0 w-10 h-10 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
+          onClick={handleClick}
+        >
+          <Camera className="w-4 h-4 text-white" />
+        </div>
+      )}
+    </div>
+  );
+};
 
 const Students = () => {
   const navigate = useNavigate();
