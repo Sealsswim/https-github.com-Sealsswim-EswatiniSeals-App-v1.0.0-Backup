@@ -174,6 +174,12 @@ const Students = () => {
     }
   };
 
+  const handlePhotoUpdate = (studentId, photoUrl) => {
+    setStudents(prev => 
+      prev.map(s => s.id === studentId ? { ...s, photo_url: photoUrl } : s)
+    );
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.age || !formData.program_id || !formData.location_id) {
