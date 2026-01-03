@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { settingsAPI, uploadAPI } from '../lib/api';
 import {
   LayoutDashboard,
   Users,
@@ -19,6 +20,8 @@ import {
   BookOpen,
   Info,
   HelpCircle,
+  Camera,
+  Loader2,
 } from 'lucide-react';
 import { Button } from './ui/button';
 import {
@@ -29,6 +32,9 @@ import {
 } from './ui/dropdown-menu';
 import { Avatar, AvatarFallback } from './ui/avatar';
 import { Badge } from './ui/badge';
+import { toast } from 'sonner';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
