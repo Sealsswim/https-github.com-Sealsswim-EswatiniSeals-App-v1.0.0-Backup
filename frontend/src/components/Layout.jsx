@@ -129,15 +129,48 @@ export const Layout = ({ children }) => {
         <div className="flex flex-col h-full">
           {/* Logo */}
           <div className="p-6 border-b border-slate-100">
-            <Link to="/dashboard" className="flex items-center gap-3 group" data-testid="logo-link">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary-900 flex items-center justify-center text-white font-bold text-lg shadow-md group-hover:scale-105 transition-transform">
-                ES
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={handleLogoUpload}
+              className="hidden"
+              data-testid="sidebar-logo-input"
+            />
+            <div className="flex items-center gap-3 group">
+              <div 
+                className={`relative w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center shadow-md transition-transform ${isAdmin() ? 'cursor-pointer group-hover:scale-105' : ''}`}
+                onClick={() => isAdmin() && logoInputRef.current?.click()}
+                data-testid="sidebar-logo"
+              >
+                {uploadingLogo ? (
+                  <div className="w-full h-full bg-primary/10 flex items-center justify-center">
+                    <Loader2 className="w-5 h-5 animate-spin text-primary" />
+                  </div>
+                ) : logoUrl ? (
+                  <img 
+                    src={logoUrl} 
+                    alt="Academy Logo" 
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-primary to-primary-900 flex items-center justify-center text-white font-bold text-lg">
+                    ES
+                  </div>
+                )}
+                {isAdmin() && !uploadingLogo && (
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <Camera className="w-4 h-4 text-white" />
+                  </div>
+                )}
               </div>
-              <div>
-                <h1 className="font-heading font-bold text-slate-900 text-sm">Eswatini Seals</h1>
+              <Link to="/dashboard" data-testid="logo-link">
+                <h1 className="font-heading font-bold text-slate-900 text-sm hover:text-primary transition-colors">
+                  {settings?.academy_name || 'Eswatini Seals'}
+                </h1>
                 <p className="text-xs text-slate-500">Swim Academy</p>
-              </div>
-            </Link>
+              </Link>
+            </div>
           </div>
 
           {/* Navigation */}
