@@ -52,6 +52,45 @@ const StatCard = ({ title, value, icon: Icon, color, onClick, subtitle }) => (
   </Card>
 );
 
+// Notification type icons and colors
+const notificationConfig = {
+  info: { icon: Info, color: 'text-blue-500', bg: 'bg-blue-50' },
+  success: { icon: CheckCircle2, color: 'text-green-500', bg: 'bg-green-50' },
+  warning: { icon: AlertCircle, color: 'text-amber-500', bg: 'bg-amber-50' },
+  error: { icon: XCircle, color: 'text-red-500', bg: 'bg-red-50' },
+};
+
+const NotificationItem = ({ notification, onMarkRead }) => {
+  const config = notificationConfig[notification.type] || notificationConfig.info;
+  const IconComponent = config.icon;
+  
+  return (
+    <div 
+      className={`p-3 rounded-lg ${notification.read ? 'bg-slate-50' : config.bg} transition-colors cursor-pointer hover:opacity-80`}
+      onClick={() => !notification.read && onMarkRead(notification.id)}
+      data-testid={`notification-${notification.id}`}
+    >
+      <div className="flex items-start gap-3">
+        <IconComponent className={`w-5 h-5 mt-0.5 ${config.color}`} />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between">
+            <p className={`font-medium text-sm ${notification.read ? 'text-slate-600' : 'text-slate-900'}`}>
+              {notification.title}
+            </p>
+            {!notification.read && (
+              <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0" />
+            )}
+          </div>
+          <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{notification.message}</p>
+          <p className="text-xs text-slate-400 mt-1">
+            {new Date(notification.created_at).toLocaleString()}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const Dashboard = () => {
   const navigate = useNavigate();
   const [stats, setStats] = useState(null);
