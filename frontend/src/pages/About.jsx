@@ -17,8 +17,16 @@ import { toast } from 'sonner';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const About = () => {
+  const { isAdmin } = useAuth();
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [galleryDialogOpen, setGalleryDialogOpen] = useState(false);
+  const [newImageUrl, setNewImageUrl] = useState('');
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [editingIndex, setEditingIndex] = useState(null);
+  const [editImageUrl, setEditImageUrl] = useState('');
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     loadSettings();
