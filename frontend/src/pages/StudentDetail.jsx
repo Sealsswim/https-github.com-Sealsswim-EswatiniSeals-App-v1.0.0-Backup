@@ -274,7 +274,8 @@ const StudentDetail = () => {
   if (!student) return null;
 
   const completedLessons = lessons.filter(l => l.status === 'completed').length;
-  const canDownloadCertificate = student.progress_percent >= 100;
+  const canDownloadCertificate = certificateStatus?.eligible && certificateStatus?.certificate?.approved;
+  const isPendingApproval = certificateStatus?.eligible && certificateStatus?.certificate && !certificateStatus?.certificate?.approved;
 
   return (
     <div className="space-y-6 animate-fade-in">
