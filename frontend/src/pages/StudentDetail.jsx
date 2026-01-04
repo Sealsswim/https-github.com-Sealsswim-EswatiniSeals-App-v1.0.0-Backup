@@ -76,6 +76,11 @@ const StudentDetail = () => {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [formData, setFormData] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  
+  // Certificate state
+  const [certificateStatus, setCertificateStatus] = useState(null);
+  const [downloadingCert, setDownloadingCert] = useState(false);
+  const [approvingCert, setApprovingCert] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -104,6 +109,14 @@ const StudentDetail = () => {
         location_id: studentRes.data.location_id,
         start_date: new Date().toISOString().split('T')[0],
       }));
+      
+      // Check certificate status
+      try {
+        const certRes = await certificatesAPI.getStatus(id);
+        setCertificateStatus(certRes.data);
+      } catch (e) {
+        setCertificateStatus({ eligible: false });
+      }
     } catch (error) {
       toast.error('Failed to load student data');
       navigate('/students');
