@@ -364,7 +364,7 @@ const Dashboard = () => {
           <CardHeader className="pb-3">
             <CardTitle className="text-lg font-heading flex items-center gap-2">
               <Calendar className="w-5 h-5 text-primary" />
-              Today's Lessons
+              Today&apos;s Lessons
             </CardTitle>
           </CardHeader>
           <CardContent>
