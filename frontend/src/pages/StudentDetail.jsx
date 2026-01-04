@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { studentsAPI, lessonsAPI, programsAPI, locationsAPI, coachesAPI, emailNotificationsAPI } from '../lib/api';
+import { studentsAPI, lessonsAPI, programsAPI, locationsAPI, coachesAPI, emailNotificationsAPI, certificatesAPI } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -48,6 +48,9 @@ import {
   Loader2,
   Plus,
   Mail,
+  ShieldCheck,
+  ShieldX,
+  FileCheck,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
