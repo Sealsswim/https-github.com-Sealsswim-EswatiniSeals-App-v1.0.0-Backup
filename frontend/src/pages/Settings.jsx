@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { settingsAPI, uploadAPI } from '../lib/api';
+import { settingsAPI, uploadAPI, certificatesAPI } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
-import { Loader2, Save, Upload, X, Plus, Waves, Camera } from 'lucide-react';
+import { Badge } from '../components/ui/badge';
+import { Loader2, Save, Upload, X, Plus, Waves, Camera, PenTool, ShieldCheck, ShieldX, Award } from 'lucide-react';
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -14,8 +15,10 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const Settings = () => {
   const { isAdmin } = useAuth();
   const logoInputRef = useRef(null);
+  const signatureInputRef = useRef(null);
   const [settings, setSettings] = useState({
     logo_url: '',
+    signature_url: '',
     academy_name: '',
     about_text: '',
     gallery_images: [],
@@ -26,10 +29,17 @@ const Settings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingSignature, setUploadingSignature] = useState(false);
   const [newImageUrl, setNewImageUrl] = useState('');
+  
+  // Certificate management
+  const [pendingCertificates, setPendingCertificates] = useState([]);
+  const [loadingCerts, setLoadingCerts] = useState(false);
+  const [approvingCertId, setApprovingCertId] = useState(null);
 
   useEffect(() => {
     loadSettings();
+    loadPendingCertificates();
   }, []);
 
   const loadSettings = async () => {
@@ -40,6 +50,31 @@ const Settings = () => {
       toast.error('Failed to load settings');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadPendingCertificates = async () => {
+    setLoadingCerts(true);
+    try {
+      const response = await certificatesAPI.getAll({ approved: false });
+      setPendingCertificates(response.data);
+    } catch (error) {
+      console.error('Failed to load certificates');
+    } finally {
+      setLoadingCerts(false);
+    }
+  };
+
+  const handleApproveCertificate = async (certId) => {
+    setApprovingCertId(certId);
+    try {
+      await certificatesAPI.approve(certId);
+      toast.success('Certificate approved!');
+      loadPendingCertificates();
+    } catch (error) {
+      toast.error('Failed to approve certificate');
+    } finally {
+      setApprovingCertId(null);
     }
   };
 
@@ -93,10 +128,38 @@ const Settings = () => {
     }
   };
 
+  const handleSignatureUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Please select a valid image file');
+      return;
+    }
+    
+    setUploadingSignature(true);
+    try {
+      const response = await uploadAPI.uploadPhoto(file, 'signature', settings.id || 'academy');
+      setSettings({ ...settings, signature_url: response.data.photo_url });
+      toast.success('Signature uploaded successfully');
+    } catch (error) {
+      toast.error('Failed to upload signature');
+    } finally {
+      setUploadingSignature(false);
+    }
+  };
+
   const getLogoUrl = () => {
     if (!settings.logo_url) return null;
     if (settings.logo_url.startsWith('http')) return settings.logo_url;
     return `${BACKEND_URL}${settings.logo_url}`;
+  };
+
+  const getSignatureUrl = () => {
+    if (!settings.signature_url) return null;
+    if (settings.signature_url.startsWith('http')) return settings.signature_url;
+    return `${BACKEND_URL}${settings.signature_url}`;
   };
 
   if (!isAdmin()) {
