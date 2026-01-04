@@ -234,7 +234,7 @@ const Dashboard = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-heading font-bold text-slate-900">Dashboard</h1>
-          <p className="text-slate-500">Welcome back! Here's your academy overview.</p>
+          <p className="text-slate-500">Welcome back! Here&apos;s your academy overview.</p>
         </div>
         <Button 
           variant="outline" 
