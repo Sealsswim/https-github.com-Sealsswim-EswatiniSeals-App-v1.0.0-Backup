@@ -377,12 +377,6 @@ const StudentDetail = () => {
                   <Award className="w-5 h-5 text-primary" />
                   Program Progress
                 </span>
-                {canDownloadCertificate && (
-                  <Button onClick={handleDownloadCertificate} className="btn-primary" data-testid="download-certificate-btn">
-                    <Download className="w-4 h-4 mr-2" />
-                    Certificate
-                  </Button>
-                )}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -409,6 +403,86 @@ const StudentDetail = () => {
                     <p className="text-sm text-slate-500">Remaining</p>
                   </div>
                 </div>
+
+                {/* Certificate Section */}
+                {certificateStatus?.eligible && (
+                  <div className="pt-4 border-t space-y-3">
+                    <h4 className="font-semibold text-slate-900 flex items-center gap-2">
+                      <FileCheck className="w-4 h-4 text-primary" />
+                      Certificate Status
+                    </h4>
+                    
+                    {certificateStatus.certificate?.approved ? (
+                      <div className="flex items-center justify-between p-3 bg-emerald-50 rounded-lg">
+                        <div className="flex items-center gap-2 text-emerald-700">
+                          <ShieldCheck className="w-5 h-5" />
+                          <div>
+                            <p className="font-medium">Approved</p>
+                            <p className="text-xs text-emerald-600">
+                              by {certificateStatus.certificate.approved_by} on {new Date(certificateStatus.certificate.approved_at).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button 
+                            onClick={handleDownloadCertificate} 
+                            className="btn-primary" 
+                            disabled={downloadingCert}
+                            data-testid="download-certificate-btn"
+                          >
+                            {downloadingCert ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
+                            Download PDF
+                          </Button>
+                          {isAdmin() && (
+                            <Button 
+                              variant="outline" 
+                              onClick={handleRevokeCertificate}
+                              disabled={approvingCert}
+                              data-testid="revoke-certificate-btn"
+                            >
+                              {approvingCert ? <Loader2 className="w-4 h-4" /> : <ShieldX className="w-4 h-4" />}
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between p-3 bg-amber-50 rounded-lg">
+                        <div className="flex items-center gap-2 text-amber-700">
+                          <Clock className="w-5 h-5" />
+                          <div>
+                            <p className="font-medium">Pending Admin Approval</p>
+                            <p className="text-xs text-amber-600">Certificate ready, awaiting authorization</p>
+                          </div>
+                        </div>
+                        {isAdmin() ? (
+                          <Button 
+                            onClick={handleApproveCertificate} 
+                            disabled={approvingCert}
+                            className="bg-emerald-600 hover:bg-emerald-700"
+                            data-testid="approve-certificate-btn"
+                          >
+                            {approvingCert ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
+                            Approve
+                          </Button>
+                        ) : (
+                          <Button variant="outline" disabled>
+                            <Download className="w-4 h-4 mr-2" />
+                            Awaiting Approval
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!certificateStatus?.eligible && student.progress_percent < 100 && (
+                  <div className="pt-4 border-t">
+                    <p className="text-sm text-slate-500 flex items-center gap-2">
+                      <Award className="w-4 h-4" />
+                      Complete all lessons to earn your certificate
+                    </p>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
