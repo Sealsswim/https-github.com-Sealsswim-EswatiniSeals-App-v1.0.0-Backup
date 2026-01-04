@@ -1237,10 +1237,135 @@ async def export_students_pdf(current_user: dict = Depends(require_admin_or_coac
         headers={"Content-Disposition": "attachment; filename=students_report.pdf"}
     )
 
-# ==================== CERTIFICATE ENDPOINT ====================
+# ==================== CERTIFICATE ENDPOINTS ====================
+
+@api_router.get("/certificates")
+async def get_all_certificates(
+    approved: Optional[bool] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get all certificates, optionally filtered by approval status"""
+    query = {}
+    if approved is not None:
+        query["approved"] = approved
+    
+    certificates = await db.certificates.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return certificates
+
+@api_router.get("/students/{student_id}/certificate-status")
+async def get_certificate_status(student_id: str, current_user: dict = Depends(get_current_user)):
+    """Check if a student has a certificate and its approval status"""
+    student = await db.students.find_one({"id": student_id}, {"_id": 0})
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    
+    program = await db.programs.find_one({"id": student["program_id"]}, {"_id": 0})
+    if not program or not program.get("certificate_enabled", True):
+        return {"eligible": False, "reason": "Certificate not available for this program"}
+    
+    # Check if student completed the program
+    completed = await db.lessons.count_documents({"student_id": student_id, "status": "completed"})
+    if completed < program["total_lessons"]:
+        return {"eligible": False, "reason": "Student has not completed the program yet", "completed": completed, "total": program["total_lessons"]}
+    
+    # Check if certificate exists
+    certificate = await db.certificates.find_one({"student_id": student_id}, {"_id": 0})
+    if certificate:
+        return {"eligible": True, "certificate": certificate}
+    
+    # Create certificate record (not approved yet)
+    # Get coach name from most recent completed lesson
+    last_lesson = await db.lessons.find_one(
+        {"student_id": student_id, "status": "completed"},
+        {"_id": 0},
+        sort=[("scheduled_date", -1)]
+    )
+    coach_name = last_lesson.get("coach_name", "Academy Coach") if last_lesson else "Academy Coach"
+    
+    location = await db.locations.find_one({"id": student["location_id"]}, {"_id": 0})
+    location_name = location["name"] if location else "Academy Location"
+    
+    certificate_data = {
+        "id": str(uuid.uuid4()),
+        "student_id": student_id,
+        "student_name": student["name"],
+        "program_id": student["program_id"],
+        "program_name": program["name"],
+        "coach_name": coach_name,
+        "location_name": location_name,
+        "completion_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "approved": False,
+        "approved_by": None,
+        "approved_at": None,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.certificates.insert_one(certificate_data)
+    
+    return {"eligible": True, "certificate": certificate_data}
+
+@api_router.post("/certificates/{certificate_id}/approve")
+async def approve_certificate(certificate_id: str, current_user: dict = Depends(get_current_user)):
+    """Approve a certificate (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Only admins can approve certificates")
+    
+    certificate = await db.certificates.find_one({"id": certificate_id})
+    if not certificate:
+        raise HTTPException(status_code=404, detail="Certificate not found")
+    
+    await db.certificates.update_one(
+        {"id": certificate_id},
+        {"$set": {
+            "approved": True,
+            "approved_by": current_user["name"],
+            "approved_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    # Create notification for student
+    student = await db.students.find_one({"id": certificate["student_id"]}, {"_id": 0})
+    if student:
+        notification = {
+            "id": str(uuid.uuid4()),
+            "title": "Certificate Approved! 🎉",
+            "message": f"Your certificate for {certificate['program_name']} has been approved. You can now download it.",
+            "type": "success",
+            "read": False,
+            "user_id": None,  # Broadcast
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.notifications.insert_one(notification)
+    
+    await log_activity("approved", "certificate", certificate_id, current_user, f"Approved certificate for {certificate['student_name']}")
+    
+    return {"message": "Certificate approved successfully"}
+
+@api_router.post("/certificates/{certificate_id}/revoke")
+async def revoke_certificate(certificate_id: str, current_user: dict = Depends(get_current_user)):
+    """Revoke certificate approval (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Only admins can revoke certificates")
+    
+    certificate = await db.certificates.find_one({"id": certificate_id})
+    if not certificate:
+        raise HTTPException(status_code=404, detail="Certificate not found")
+    
+    await db.certificates.update_one(
+        {"id": certificate_id},
+        {"$set": {
+            "approved": False,
+            "approved_by": None,
+            "approved_at": None
+        }}
+    )
+    
+    await log_activity("revoked", "certificate", certificate_id, current_user, f"Revoked certificate for {certificate['student_name']}")
+    
+    return {"message": "Certificate approval revoked"}
 
 @api_router.get("/students/{student_id}/certificate")
 async def generate_certificate(student_id: str, current_user: dict = Depends(get_current_user)):
+    """Generate and download certificate PDF (only if approved)"""
     student = await db.students.find_one({"id": student_id}, {"_id": 0})
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
@@ -1254,33 +1379,167 @@ async def generate_certificate(student_id: str, current_user: dict = Depends(get
     if completed < program["total_lessons"]:
         raise HTTPException(status_code=400, detail="Student has not completed the program yet")
     
+    # Check certificate approval status
+    certificate = await db.certificates.find_one({"student_id": student_id}, {"_id": 0})
+    if not certificate:
+        raise HTTPException(status_code=400, detail="Certificate record not found")
+    
+    if not certificate.get("approved", False):
+        raise HTTPException(status_code=403, detail="Certificate not yet approved by admin")
+    
+    # Get settings for logo and signature
+    settings = await db.settings.find_one({}, {"_id": 0})
+    
+    # Get location
+    location = await db.locations.find_one({"id": student["location_id"]}, {"_id": 0})
+    location_name = location["name"] if location else certificate.get("location_name", "Academy Location")
+    
+    # Get enrollment date and completion date
+    enrollment_date = student.get("enrollment_date", "N/A")
+    completion_date = certificate.get("completion_date", datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+    
     buffer = io.BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=landscape(A4))
+    doc = SimpleDocTemplate(buffer, pagesize=landscape(A4), topMargin=0.5*inch, bottomMargin=0.5*inch)
     styles = getSampleStyleSheet()
     elements = []
     
-    # Certificate content
-    title_style = ParagraphStyle('CertTitle', parent=styles['Title'], fontSize=36, alignment=1, spaceAfter=30, textColor=colors.Color(0, 0.41, 0.58))
-    subtitle_style = ParagraphStyle('CertSubtitle', parent=styles['Normal'], fontSize=18, alignment=1, spaceAfter=20)
-    name_style = ParagraphStyle('CertName', parent=styles['Normal'], fontSize=28, alignment=1, spaceAfter=20, textColor=colors.Color(0, 0.26, 0.36))
-    body_style = ParagraphStyle('CertBody', parent=styles['Normal'], fontSize=14, alignment=1, spaceAfter=15)
+    # Custom styles
+    title_style = ParagraphStyle(
+        'CertTitle', 
+        parent=styles['Title'], 
+        fontSize=32, 
+        alignment=1, 
+        spaceAfter=10, 
+        textColor=colors.Color(0, 0.41, 0.58),
+        fontName='Helvetica-Bold'
+    )
+    subtitle_style = ParagraphStyle(
+        'CertSubtitle', 
+        parent=styles['Normal'], 
+        fontSize=16, 
+        alignment=1, 
+        spaceAfter=15,
+        textColor=colors.Color(0.3, 0.3, 0.3)
+    )
+    name_style = ParagraphStyle(
+        'CertName', 
+        parent=styles['Normal'], 
+        fontSize=28, 
+        alignment=1, 
+        spaceAfter=15, 
+        textColor=colors.Color(0, 0.26, 0.36),
+        fontName='Helvetica-Bold'
+    )
+    program_style = ParagraphStyle(
+        'CertProgram', 
+        parent=styles['Normal'], 
+        fontSize=20, 
+        alignment=1, 
+        spaceAfter=10,
+        fontName='Helvetica-Bold',
+        textColor=colors.Color(0, 0.41, 0.58)
+    )
+    body_style = ParagraphStyle(
+        'CertBody', 
+        parent=styles['Normal'], 
+        fontSize=14, 
+        alignment=1, 
+        spaceAfter=8,
+        textColor=colors.Color(0.2, 0.2, 0.2)
+    )
+    emphasis_style = ParagraphStyle(
+        'CertEmphasis', 
+        parent=styles['Normal'], 
+        fontSize=12, 
+        alignment=1, 
+        spaceAfter=15,
+        fontName='Helvetica-Oblique',
+        textColor=colors.Color(0.4, 0.4, 0.4)
+    )
+    footer_style = ParagraphStyle(
+        'CertFooter', 
+        parent=styles['Normal'], 
+        fontSize=10, 
+        alignment=1, 
+        spaceAfter=5,
+        textColor=colors.Color(0.5, 0.5, 0.5)
+    )
     
-    elements.append(Spacer(1, 1*inch))
-    elements.append(Paragraph("Certificate of Completion", title_style))
-    elements.append(Paragraph("Eswatini Seals Swim Academy", subtitle_style))
-    elements.append(Spacer(1, 0.5*inch))
-    elements.append(Paragraph("This is to certify that", body_style))
+    # Add logo if available
+    if settings and settings.get("logo_url"):
+        logo_path = settings["logo_url"]
+        if logo_path.startswith("/uploads/"):
+            logo_path = str(UPLOAD_DIR / logo_path.replace("/uploads/", ""))
+        if os.path.exists(logo_path):
+            try:
+                logo_img = Image(logo_path, width=1.2*inch, height=1.2*inch)
+                elements.append(logo_img)
+                elements.append(Spacer(1, 0.2*inch))
+            except:
+                pass
+    
+    elements.append(Spacer(1, 0.3*inch))
+    elements.append(Paragraph("CERTIFICATE OF COMPLETION", title_style))
+    elements.append(Spacer(1, 0.15*inch))
+    elements.append(Paragraph("This certifies that", body_style))
+    elements.append(Spacer(1, 0.1*inch))
     elements.append(Paragraph(student["name"], name_style))
-    elements.append(Paragraph(f"has successfully completed the", body_style))
-    elements.append(Paragraph(f"<b>{program['name']}</b>", body_style))
-    elements.append(Paragraph(f"consisting of {program['total_lessons']} lessons", body_style))
-    elements.append(Spacer(1, 0.5*inch))
-    elements.append(Paragraph(f"Date: {datetime.now(timezone.utc).strftime('%B %d, %Y')}", body_style))
+    elements.append(Spacer(1, 0.1*inch))
+    elements.append(Paragraph("has successfully completed the", body_style))
+    elements.append(Paragraph(program['name'], program_style))
+    elements.append(Spacer(1, 0.1*inch))
+    elements.append(Paragraph("conducted by Eswatini Seals Swim Academy", body_style))
+    elements.append(Paragraph("with emphasis on <b>Drowning Prevention &amp; Water Safety</b>", emphasis_style))
+    elements.append(Spacer(1, 0.2*inch))
+    
+    # Details table
+    details_data = [
+        [f"Instructor: {certificate.get('coach_name', 'Academy Coach')}", f"Location: {location_name}"],
+        [f"Program Dates: {enrollment_date} to {completion_date}", f"Total Lessons: {program['total_lessons']}"],
+    ]
+    details_table = Table(details_data, colWidths=[4*inch, 4*inch])
+    details_table.setStyle(TableStyle([
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTSIZE', (0, 0), (-1, -1), 11),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.Color(0.3, 0.3, 0.3)),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    elements.append(details_table)
+    elements.append(Spacer(1, 0.3*inch))
+    
+    # Signature section
+    signature_data = [["", ""]]
+    if settings and settings.get("signature_url"):
+        sig_path = settings["signature_url"]
+        if sig_path.startswith("/uploads/"):
+            sig_path = str(UPLOAD_DIR / sig_path.replace("/uploads/", ""))
+        if os.path.exists(sig_path):
+            try:
+                sig_img = Image(sig_path, width=1.5*inch, height=0.75*inch)
+                signature_data = [[sig_img, ""]]
+            except:
+                pass
+    
+    signature_table = Table([
+        signature_data[0],
+        ["_________________________", f"Issue Date: {datetime.now(timezone.utc).strftime('%B %d, %Y')}"],
+        ["Authorized Signature", ""]
+    ], colWidths=[4*inch, 4*inch])
+    signature_table.setStyle(TableStyle([
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.Color(0.4, 0.4, 0.4)),
+        ('TOPPADDING', (0, 0), (-1, -1), 3),
+    ]))
+    elements.append(signature_table)
+    
+    elements.append(Spacer(1, 0.2*inch))
+    elements.append(Paragraph(f"Certificate ID: {certificate['id'][:8].upper()}", footer_style))
     
     doc.build(elements)
     buffer.seek(0)
     
-    await log_activity("generated", "certificate", student_id, current_user, f"Generated certificate for {student['name']}")
+    await log_activity("downloaded", "certificate", student_id, current_user, f"Downloaded certificate for {student['name']}")
     
     return StreamingResponse(
         buffer,
