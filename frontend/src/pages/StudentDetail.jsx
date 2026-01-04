@@ -204,18 +204,62 @@ const StudentDetail = () => {
   };
 
   const handleDownloadCertificate = async () => {
+    if (!certificateStatus?.certificate?.approved) {
+      toast.error('Certificate must be approved by admin before download');
+      return;
+    }
+    
+    setDownloadingCert(true);
     try {
-      const response = await studentsAPI.getCertificate(id);
+      const response = await certificatesAPI.download(id);
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
       link.download = `certificate_${student.name.replace(/\s+/g, '_')}.pdf`;
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-      toast.success('Certificate downloaded');
+      toast.success('Certificate downloaded successfully!');
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Failed to download certificate');
+    } finally {
+      setDownloadingCert(false);
+    }
+  };
+
+  const handleApproveCertificate = async () => {
+    if (!certificateStatus?.certificate?.id) return;
+    
+    setApprovingCert(true);
+    try {
+      await certificatesAPI.approve(certificateStatus.certificate.id);
+      toast.success('Certificate approved! Student can now download it.');
+      // Refresh certificate status
+      const certRes = await certificatesAPI.getStatus(id);
+      setCertificateStatus(certRes.data);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to approve certificate');
+    } finally {
+      setApprovingCert(false);
+    }
+  };
+
+  const handleRevokeCertificate = async () => {
+    if (!certificateStatus?.certificate?.id) return;
+    
+    setApprovingCert(true);
+    try {
+      await certificatesAPI.revoke(certificateStatus.certificate.id);
+      toast.success('Certificate approval revoked');
+      // Refresh certificate status
+      const certRes = await certificatesAPI.getStatus(id);
+      setCertificateStatus(certRes.data);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to revoke certificate');
+    } finally {
+      setApprovingCert(false);
     }
   };
 
