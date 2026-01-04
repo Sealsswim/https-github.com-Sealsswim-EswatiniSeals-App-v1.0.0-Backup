@@ -291,6 +291,7 @@ class ActivityLogResponse(BaseModel):
 
 class SettingsBase(BaseModel):
     logo_url: Optional[str] = None
+    signature_url: Optional[str] = None
     academy_name: str = "Eswatini Seals Swim Academy"
     about_text: Optional[str] = None
     gallery_images: List[str] = []
@@ -300,6 +301,7 @@ class SettingsBase(BaseModel):
 
 class SettingsUpdate(BaseModel):
     logo_url: Optional[str] = None
+    signature_url: Optional[str] = None
     academy_name: Optional[str] = None
     about_text: Optional[str] = None
     gallery_images: Optional[List[str]] = None
@@ -311,6 +313,7 @@ class SettingsResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str
     logo_url: Optional[str] = None
+    signature_url: Optional[str] = None
     academy_name: str
     about_text: Optional[str] = None
     gallery_images: List[str]
@@ -318,6 +321,34 @@ class SettingsResponse(BaseModel):
     contact_phone: Optional[str] = None
     address: Optional[str] = None
     updated_at: str
+
+# Certificate Models
+class CertificateBase(BaseModel):
+    student_id: str
+    student_name: str
+    program_id: str
+    program_name: str
+    coach_name: str
+    location_name: str
+    completion_date: str
+    approved: bool = False
+    approved_by: Optional[str] = None
+    approved_at: Optional[str] = None
+
+class CertificateResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    student_id: str
+    student_name: str
+    program_id: str
+    program_name: str
+    coach_name: str
+    location_name: str
+    completion_date: str
+    approved: bool
+    approved_by: Optional[str] = None
+    approved_at: Optional[str] = None
+    created_at: str
 
 class NotificationBase(BaseModel):
     title: str
