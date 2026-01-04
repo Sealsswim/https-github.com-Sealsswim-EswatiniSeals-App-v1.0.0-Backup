@@ -90,6 +90,15 @@ export const lessonsAPI = {
   createBulk: (data) => api.post('/lessons/bulk', data),
 };
 
+// Certificate APIs
+export const certificatesAPI = {
+  getAll: (params) => api.get('/certificates', { params }),
+  getStatus: (studentId) => api.get(`/students/${studentId}/certificate-status`),
+  approve: (certificateId) => api.post(`/certificates/${certificateId}/approve`),
+  revoke: (certificateId) => api.post(`/certificates/${certificateId}/revoke`),
+  download: (studentId) => api.get(`/students/${studentId}/certificate`, { responseType: 'blob' }),
+};
+
 // Calendar APIs
 export const calendarAPI = {
   getLessons: (params) => api.get('/calendar/lessons', { params }),
