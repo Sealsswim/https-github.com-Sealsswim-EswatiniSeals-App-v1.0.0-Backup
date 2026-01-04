@@ -267,6 +267,118 @@ const Settings = () => {
         </CardContent>
       </Card>
 
+      {/* Certificate Settings */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Award className="w-5 h-5 text-primary" />
+            Certificate Settings
+          </CardTitle>
+          <CardDescription>Logo and signature for generated certificates</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {/* Signature Upload */}
+          <div className="flex items-center gap-6">
+            <input
+              ref={signatureInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={handleSignatureUpload}
+              className="hidden"
+              data-testid="signature-file-input"
+            />
+            <div 
+              className="w-32 h-16 rounded-lg bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden cursor-pointer relative group"
+              onClick={() => signatureInputRef.current?.click()}
+            >
+              {uploadingSignature ? (
+                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+              ) : getSignatureUrl() ? (
+                <img 
+                  src={getSignatureUrl()} 
+                  alt="Signature" 
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <PenTool className="w-8 h-8 text-slate-400" />
+              )}
+              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg">
+                <Camera className="w-5 h-5 text-white" />
+              </div>
+            </div>
+            <div className="flex-1">
+              <Label>Digital Signature</Label>
+              <div className="flex gap-2 mt-1">
+                <Input
+                  value={settings.signature_url || ''}
+                  onChange={(e) => setSettings({ ...settings, signature_url: e.target.value })}
+                  placeholder="Upload signature image"
+                  data-testid="signature-url-input"
+                />
+                <Button 
+                  variant="outline" 
+                  onClick={() => signatureInputRef.current?.click()}
+                  disabled={uploadingSignature}
+                  data-testid="upload-signature-btn"
+                >
+                  <Upload className="w-4 h-4 mr-2" />
+                  Upload
+                </Button>
+              </div>
+              <p className="text-xs text-slate-500 mt-1">This signature will appear on all approved certificates</p>
+            </div>
+          </div>
+
+          {/* Pending Certificate Approvals */}
+          <div className="pt-4 border-t">
+            <h4 className="font-semibold text-slate-900 mb-3 flex items-center justify-between">
+              <span>Pending Certificate Approvals</span>
+              <Button variant="ghost" size="sm" onClick={loadPendingCertificates} disabled={loadingCerts}>
+                {loadingCerts && <Loader2 className="w-4 h-4 animate-spin" />}
+              </Button>
+            </h4>
+            
+            {pendingCertificates.length === 0 ? (
+              <div className="text-center py-6 text-slate-400 bg-slate-50 rounded-lg">
+                <ShieldCheck className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                <p>No pending certificates</p>
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-64 overflow-y-auto">
+                {pendingCertificates.map((cert) => (
+                  <div 
+                    key={cert.id}
+                    className="flex items-center justify-between p-3 bg-amber-50 rounded-lg"
+                    data-testid={`pending-cert-${cert.id}`}
+                  >
+                    <div>
+                      <p className="font-medium text-slate-900">{cert.student_name}</p>
+                      <p className="text-sm text-slate-500">{cert.program_name} • Completed: {cert.completion_date}</p>
+                    </div>
+                    <Button
+                      size="sm"
+                      onClick={() => handleApproveCertificate(cert.id)}
+                      disabled={approvingCertId === cert.id}
+                      className="bg-emerald-600 hover:bg-emerald-700"
+                      data-testid={`approve-cert-${cert.id}`}
+                    >
+                      {approvingCertId === cert.id ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <>
+                          <ShieldCheck className="w-4 h-4 mr-1" />
+                          Approve
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
       {/* About Section */}
       <Card>
         <CardHeader>
