@@ -37,7 +37,36 @@ api.interceptors.response.use(
 export const authAPI = {
   login: (credentials) => api.post('/auth/login', credentials),
   register: (data) => api.post('/auth/register', data),
+  selfRegister: (data) => api.post('/auth/self-register', data),
   getMe: () => api.get('/auth/me'),
+};
+
+// User Management APIs
+export const usersAPI = {
+  getAll: (params) => api.get('/users', { params }),
+  getPending: () => api.get('/users/pending'),
+  approve: (userId, data) => api.post(`/users/${userId}/approve`, null, { params: data }),
+  reject: (userId) => api.post(`/users/${userId}/reject`),
+  update: (userId, data) => api.put(`/users/${userId}`, data),
+  resetPassword: (userId, newPassword) => api.post(`/users/${userId}/reset-password`, { new_password: newPassword }),
+  delete: (userId) => api.delete(`/users/${userId}`),
+};
+
+// Schools APIs
+export const schoolsAPI = {
+  getAll: () => api.get('/schools'),
+  getById: (id) => api.get(`/schools/${id}`),
+  create: (data) => api.post('/schools', data),
+  update: (id, data) => api.put(`/schools/${id}`, data),
+  delete: (id) => api.delete(`/schools/${id}`),
+};
+
+// Teachers APIs
+export const teachersAPI = {
+  getAll: (params) => api.get('/teachers', { params }),
+  create: (data) => api.post('/teachers', data),
+  update: (id, data) => api.put(`/teachers/${id}`, data),
+  delete: (id) => api.delete(`/teachers/${id}`),
 };
 
 // Students APIs
