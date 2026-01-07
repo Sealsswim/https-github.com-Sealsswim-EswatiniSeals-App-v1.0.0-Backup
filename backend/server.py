@@ -177,71 +177,104 @@ class TeacherResponse(BaseModel):
     school_name: Optional[str] = None
     created_at: str
 
+# Student Models - Comprehensive Final Lock
 class StudentBase(BaseModel):
-    name: str
-    age: int
+    # Personal Info
+    first_name: str
+    last_name: str
     sex: Optional[str] = None  # male, female
-    grade: Optional[str] = None
-    email: Optional[str] = None
-    phone: Optional[str] = None
-    guardian_name: Optional[str] = None
-    guardian_phone: Optional[str] = None
+    date_of_birth: Optional[str] = None  # YYYY-MM-DD format, age auto-calculated
+    grade: Optional[str] = None  # Grade/Class
     photo_url: Optional[str] = None
+    status: str = "active"  # active, inactive, graduated, withdrawn
+    
+    # Parent/Guardian Info
+    guardian_name: Optional[str] = None
+    guardian_relationship: Optional[str] = None  # Mother, Father, Guardian, etc.
+    guardian_primary_phone: Optional[str] = None
+    guardian_secondary_phone: Optional[str] = None
+    guardian_email: Optional[str] = None
+    linked_parent_account_id: Optional[str] = None  # Link to parent user account
+    
+    # Program Info
     program_id: str
     location_id: str
     school_id: Optional[str] = None
     assigned_coach_id: Optional[str] = None
-    user_id: Optional[str] = None  # Link to parent/student user account
-    status: str = "active"
+    lesson_package: Optional[int] = None  # Total lessons in package
     enrollment_date: Optional[str] = None
+    
+    # Progress (coach-only editable)
+    skill_level: Optional[str] = None  # Beginner, Intermediate, Advanced
+    progress_notes: Optional[str] = None  # Coach-only notes
 
 class StudentCreate(StudentBase):
     pass
 
 class StudentUpdate(BaseModel):
-    name: Optional[str] = None
-    age: Optional[int] = None
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
     sex: Optional[str] = None
+    date_of_birth: Optional[str] = None
     grade: Optional[str] = None
-    email: Optional[str] = None
-    phone: Optional[str] = None
-    guardian_name: Optional[str] = None
-    guardian_phone: Optional[str] = None
     photo_url: Optional[str] = None
+    status: Optional[str] = None
+    guardian_name: Optional[str] = None
+    guardian_relationship: Optional[str] = None
+    guardian_primary_phone: Optional[str] = None
+    guardian_secondary_phone: Optional[str] = None
+    guardian_email: Optional[str] = None
+    linked_parent_account_id: Optional[str] = None
     program_id: Optional[str] = None
     location_id: Optional[str] = None
     school_id: Optional[str] = None
     assigned_coach_id: Optional[str] = None
-    user_id: Optional[str] = None
-    status: Optional[str] = None
+    lesson_package: Optional[int] = None
+    skill_level: Optional[str] = None
+    progress_notes: Optional[str] = None
 
 class StudentResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str
-    name: str
-    age: int
+    first_name: str
+    last_name: str
+    name: str  # Computed: first_name + last_name
+    age: int  # Computed from date_of_birth
     sex: Optional[str] = None
+    date_of_birth: Optional[str] = None
     grade: Optional[str] = None
-    email: Optional[str] = None
-    phone: Optional[str] = None
-    guardian_name: Optional[str] = None
-    guardian_phone: Optional[str] = None
     photo_url: Optional[str] = None
+    status: str
+    guardian_name: Optional[str] = None
+    guardian_relationship: Optional[str] = None
+    guardian_primary_phone: Optional[str] = None
+    guardian_secondary_phone: Optional[str] = None
+    guardian_email: Optional[str] = None
+    linked_parent_account_id: Optional[str] = None
     program_id: str
     location_id: str
     school_id: Optional[str] = None
     assigned_coach_id: Optional[str] = None
-    user_id: Optional[str] = None
-    status: str
+    lesson_package: Optional[int] = None
     enrollment_date: str
+    skill_level: Optional[str] = None
+    progress_notes: Optional[str] = None
     created_at: str
+    # Computed fields
     lessons_completed: int = 0
+    lessons_remaining: int = 0
     lessons_total: int = 0
     progress_percent: float = 0.0
     program_name: Optional[str] = None
     location_name: Optional[str] = None
     school_name: Optional[str] = None
     coach_name: Optional[str] = None
+    # Certificate info
+    certificate_eligible: bool = False
+    certificate_status: Optional[str] = None  # pending, approved, issued
+    certificate_id: Optional[str] = None
+    certificate_issue_date: Optional[str] = None
+    certificate_approved_by: Optional[str] = None
 
 class CoachBase(BaseModel):
     name: str
