@@ -670,7 +670,10 @@ const SchoolDetail = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <Label>Sex</Label>
-                  <Select value={studentForm.sex} onValueChange={(v) => setStudentForm({ ...studentForm, sex: v })}>
+                  <Select 
+                    value={studentForm.sex || undefined} 
+                    onValueChange={(v) => setStudentForm({ ...studentForm, sex: v })}
+                  >
                     <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="male">Male</SelectItem>
