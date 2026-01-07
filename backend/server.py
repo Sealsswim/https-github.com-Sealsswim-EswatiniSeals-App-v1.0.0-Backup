@@ -1457,10 +1457,13 @@ async def delete_lesson(lesson_id: str, current_user: dict = Depends(require_adm
 
 # ==================== DASHBOARD ENDPOINTS ====================
 
-@api_router.get("/dashboard/stats", response_model=DashboardStats)
+@api_router.get("/dashboard/stats")
 async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
+    """Get dashboard stats - role-based data"""
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    user_role = current_user.get("role", "viewer")
     
+    # Base stats for all roles
     total_students = await db.students.count_documents({})
     active_students = await db.students.count_documents({"status": "active"})
     total_coaches = await db.coaches.count_documents({})
@@ -1470,7 +1473,7 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
     
     # Count completed programs (students with 100% progress)
     completed_programs = 0
-    students = await db.students.find({}, {"_id": 0, "id": 1, "program_id": 1}).to_list(1000)
+    students = await db.students.find({}, {"_id": 0, "id": 1, "program_id": 1, "assigned_coach_id": 1}).to_list(1000)
     programs = {p["id"]: p["total_lessons"] for p in await db.programs.find({}, {"_id": 0, "id": 1, "total_lessons": 1}).to_list(100)}
     
     for s in students:
@@ -1484,16 +1487,85 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
         "status": "scheduled"
     })
     
-    return DashboardStats(
-        total_students=total_students,
-        active_students=active_students,
-        total_coaches=total_coaches,
-        total_programs=total_programs,
-        total_locations=total_locations,
-        lessons_today=lessons_today,
-        completed_programs=completed_programs,
-        upcoming_lessons=upcoming_lessons
-    )
+    base_stats = {
+        "total_students": total_students,
+        "active_students": active_students,
+        "total_coaches": total_coaches,
+        "total_programs": total_programs,
+        "total_locations": total_locations,
+        "lessons_today": lessons_today,
+        "completed_programs": completed_programs,
+        "upcoming_lessons": upcoming_lessons,
+        "role": user_role
+    }
+    
+    # Coach-specific dashboard data
+    if user_role == "coach":
+        # Find coach record by email
+        coach = await db.coaches.find_one({"email": current_user["email"]}, {"_id": 0})
+        coach_id = coach["id"] if coach else None
+        
+        if coach_id:
+            # Assigned students
+            assigned_students = await db.students.find(
+                {"assigned_coach_id": coach_id}, 
+                {"_id": 0}
+            ).to_list(100)
+            
+            base_stats["assigned_students_count"] = len(assigned_students)
+            base_stats["assigned_students"] = []
+            
+            for s in assigned_students:
+                student_data = await build_student_response(s)
+                # Remove sensitive parent data for coach view
+                student_data.pop("guardian_email", None)
+                student_data.pop("guardian_secondary_phone", None)
+                base_stats["assigned_students"].append(student_data)
+            
+            # Today's lessons for this coach
+            coach_lessons_today = await db.lessons.find(
+                {"coach_id": coach_id, "scheduled_date": today},
+                {"_id": 0}
+            ).to_list(50)
+            base_stats["my_lessons_today"] = coach_lessons_today
+            
+            # Certificates pending for assigned students
+            student_ids = [s["id"] for s in assigned_students]
+            pending_certs = await db.certificates.count_documents({
+                "student_id": {"$in": student_ids},
+                "approved": False
+            })
+            base_stats["pending_certificates"] = pending_certs
+    
+    # Parent-specific dashboard data
+    elif user_role == "parent":
+        # Get linked students
+        my_students = await db.students.find(
+            {"linked_parent_account_id": current_user["id"]},
+            {"_id": 0}
+        ).to_list(10)
+        
+        base_stats["my_children"] = []
+        for s in my_students:
+            student_data = await build_student_response(s)
+            base_stats["my_children"].append(student_data)
+        
+        base_stats["total_students"] = len(my_students)
+    
+    # Viewer dashboard - aggregate only, no personal data
+    elif user_role == "viewer":
+        # Only counts, no detailed data
+        base_stats = {
+            "total_students": total_students,
+            "active_students": active_students,
+            "total_coaches": total_coaches,
+            "total_programs": total_programs,
+            "total_locations": total_locations,
+            "completed_programs": completed_programs,
+            "role": user_role
+        }
+    
+    return base_stats
 
 # ==================== ACTIVITY LOGS ENDPOINTS ====================
 
