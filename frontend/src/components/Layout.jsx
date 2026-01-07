@@ -206,7 +206,19 @@ export const Layout = ({ children }) => {
 
           {/* Settings link for admin */}
           {isAdmin() && (
-            <div className="px-3 pb-2">
+            <div className="px-3 pb-2 space-y-1">
+              <Link
+                to="/users"
+                data-testid="nav-users"
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  location.pathname === '/users'
+                    ? 'bg-primary/10 text-primary'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <UserCog className="w-5 h-5" />
+                <span>User Management</span>
+              </Link>
               <Link
                 to="/settings"
                 data-testid="nav-settings"
