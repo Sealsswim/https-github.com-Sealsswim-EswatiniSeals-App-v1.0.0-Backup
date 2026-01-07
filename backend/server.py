@@ -548,6 +548,14 @@ def create_access_token(data: dict) -> str:
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
+def get_role_level(role: str) -> int:
+    """Get the permission level for a role"""
+    return ROLES.get(role, {}).get("level", 0)
+
+def has_permission(user_role: str, required_role: str) -> bool:
+    """Check if user role has sufficient permissions"""
+    return get_role_level(user_role) >= get_role_level(required_role)
+
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
@@ -557,18 +565,40 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         user = await db.users.find_one({"id": user_id}, {"_id": 0})
         if user is None:
             raise HTTPException(status_code=401, detail="User not found")
+        # Check if user is active
+        if user.get("status") == "pending":
+            raise HTTPException(status_code=403, detail="Account pending approval")
+        if user.get("status") == "inactive":
+            raise HTTPException(status_code=403, detail="Account is inactive")
         return user
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
+
+async def get_current_user_optional(credentials: HTTPAuthorizationCredentials = Depends(security)) -> Optional[dict]:
+    """Get current user but don't fail if not authenticated"""
+    try:
+        return await get_current_user(credentials)
+    except:
+        return None
 
 async def require_admin(current_user: dict = Depends(get_current_user)) -> dict:
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin access required")
     return current_user
 
+async def require_manager(current_user: dict = Depends(get_current_user)) -> dict:
+    if not has_permission(current_user["role"], "manager"):
+        raise HTTPException(status_code=403, detail="Manager access required")
+    return current_user
+
+async def require_coach(current_user: dict = Depends(get_current_user)) -> dict:
+    if not has_permission(current_user["role"], "coach"):
+        raise HTTPException(status_code=403, detail="Coach access required")
+    return current_user
+
 async def require_admin_or_coach(current_user: dict = Depends(get_current_user)) -> dict:
-    if current_user["role"] not in ["admin", "coach"]:
-        raise HTTPException(status_code=403, detail="Admin or Coach access required")
+    if current_user["role"] not in ["admin", "manager", "coach"]:
+        raise HTTPException(status_code=403, detail="Admin, Manager or Coach access required")
     return current_user
 
 async def log_activity(action: str, entity_type: str, entity_id: str, user: dict, details: str = None):
