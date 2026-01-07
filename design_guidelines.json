@@ -1,0 +1,204 @@
+{
+  "identity": {
+    "name": "Eswatini Seals Swim Academy",
+    "persona": "E1: The Anti-AI Designer",
+    "tone": "Professional, Fluid, Energetic, Trustworthy",
+    "theme_concept": "Hydro-Dynamic Control Room"
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Outfit",
+      "body": "Manrope",
+      "mono": "JetBrains Mono"
+    },
+    "usage": {
+      "h1": "font-heading font-bold text-4xl md:text-5xl tracking-tight text-slate-900",
+      "h2": "font-heading font-semibold text-3xl tracking-tight text-slate-800",
+      "h3": "font-heading font-medium text-2xl tracking-normal text-slate-800",
+      "body_lg": "font-body text-lg leading-relaxed text-slate-600",
+      "body_base": "font-body text-base leading-relaxed text-slate-600",
+      "caption": "font-body text-sm text-slate-500 uppercase tracking-wider",
+      "label": "font-body text-xs font-semibold text-slate-500 uppercase tracking-widest"
+    },
+    "installation": "import '@fontsource/outfit'; import '@fontsource/manrope';"
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "DEFAULT": "#006994",
+        "foreground": "#FFFFFF",
+        "50": "#E0F2F7",
+        "100": "#B3E0EE",
+        "500": "#006994",
+        "600": "#005A80",
+        "900": "#00334D"
+      },
+      "secondary": {
+        "DEFAULT": "#40E0D0",
+        "foreground": "#0F172A",
+        "50": "#F0FDFA",
+        "100": "#CCFBF1",
+        "500": "#40E0D0",
+        "600": "#2DD4BF"
+      },
+      "accent": {
+        "DEFAULT": "#FF7F50",
+        "foreground": "#FFFFFF",
+        "500": "#FF7F50",
+        "600": "#FF6347"
+      },
+      "neutral": {
+        "50": "#F8FAFC",
+        "100": "#F1F5F9",
+        "200": "#E2E8F0",
+        "800": "#1E293B",
+        "900": "#0F172A"
+      },
+      "background": {
+        "app": "#F8FAFC",
+        "card": "#FFFFFF",
+        "sidebar": "#FFFFFF"
+      }
+    },
+    "semantic": {
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "error": "#EF4444",
+      "info": "#3B82F6"
+    },
+    "gradients": {
+      "ocean_depth": "bg-gradient-to-br from-[#006994] to-[#00334D]",
+      "tropical_water": "bg-gradient-to-r from-[#40E0D0] to-[#006994]",
+      "glass_surface": "bg-white/70 backdrop-blur-xl border border-white/20 shadow-sm"
+    }
+  },
+  "layout_strategy": {
+    "dashboard_grid": {
+      "name": "The Control Room (Mode B)",
+      "classes": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 p-6",
+      "rules": [
+        "Every pixel utilized",
+        "Use h-full on children to stretch",
+        "No jagged bottoms"
+      ]
+    },
+    "marketing_grid": {
+      "name": "The Tetris (Mode A)",
+      "classes": "grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 gap-8 p-8 md:p-12",
+      "rules": [
+        "Asymmetry is key",
+        "Leave breathing room",
+        "Mix span sizes (col-span-4, col-span-8)"
+      ]
+    },
+    "spacing": {
+      "container_padding": "p-6 md:p-8 lg:p-12",
+      "section_gap": "gap-8 md:gap-12",
+      "internal_card_padding": "p-6"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-6 py-2 rounded-full font-medium transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5",
+      "secondary": "bg-white text-primary border border-primary/20 hover:bg-primary/5 h-10 px-6 py-2 rounded-full font-medium transition-all",
+      "ghost": "hover:bg-slate-100 text-slate-600 hover:text-slate-900 h-10 px-4 rounded-lg transition-colors"
+    },
+    "cards": {
+      "dashboard": "bg-white rounded-2xl border border-slate-100 shadow-[0_4px_20px_-2px_rgba(0,105,148,0.08)] hover:shadow-[0_8px_30px_-4px_rgba(0,105,148,0.12)] transition-shadow duration-300",
+      "interactive": "group relative overflow-hidden bg-white rounded-2xl border border-slate-200 hover:border-primary/30 transition-all duration-300 cursor-pointer"
+    },
+    "inputs": {
+      "default": "flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:border-primary transition-all"
+    },
+    "status_badges": {
+      "active": "inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700",
+      "inactive": "inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-600",
+      "pending": "inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700"
+    }
+  },
+  "visual_enhancers": {
+    "glassmorphism": "bg-white/80 backdrop-blur-md border-b border-white/20",
+    "water_texture": "Use subtle SVG wave patterns in backgrounds of headers or active states.",
+    "shadows": {
+      "soft_blue": "shadow-[0_10px_40px_-10px_rgba(0,105,148,0.15)]",
+      "inner_glow": "shadow-[inset_0_0_20px_rgba(64,224,208,0.1)]"
+    },
+    "border_radius": {
+      "default": "rounded-lg",
+      "large": "rounded-2xl",
+      "pill": "rounded-full"
+    }
+  },
+  "motion": {
+    "transitions": "transition-all duration-300 ease-out",
+    "hover_lift": "hover:-translate-y-1 hover:shadow-lg",
+    "page_enter": {
+      "initial": { "opacity": 0, "y": 10 },
+      "animate": { "opacity": 1, "y": 0 },
+      "exit": { "opacity": 0, "y": -10 }
+    }
+  },
+  "assets": {
+    "images": {
+      "login_hero": {
+        "url": "https://images.unsplash.com/photo-1730244548329-4ae2f4fcaa7c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODF8MHwxfHNlYXJjaHwxfHxzd2ltbWluZyUyMHBvb2wlMjBpbmRvb3IlMjBwcm9mZXNzaW9uYWx8ZW58MHx8fHwxNzY3NDM1MzYyfDA&ixlib=rb-4.1.0&q=85",
+        "alt": "Professional Indoor Swimming Pool",
+        "usage": "Login page background or Hero section"
+      },
+      "coach_placeholder": {
+        "url": "https://images.pexels.com/photos/8436426/pexels-photo-8436426.jpeg",
+        "alt": "Swim Coach Instructing",
+        "usage": "Coach profile placeholder"
+      },
+      "student_placeholder": {
+        "url": "https://images.unsplash.com/photo-1560090963-4fde545b73de?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njl8MHwxfHNlYXJjaHwyfHxzd2ltbWVyJTIwcmFjaW5nJTIwaW4lMjBwb29sfGVufDB8fHx8MTc2NzQzNTM2Nnww&ixlib=rb-4.1.0&q=85",
+        "alt": "Swimmer in Action",
+        "usage": "Student profile placeholder"
+      },
+      "logo_placeholder": {
+        "url": "https://images.unsplash.com/photo-1579276468984-3f287c9d426b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwyfHxzd2ltJTIwY29hY2glMjBpbnN0cnVjdGluZyUyMHN0dWRlbnR8ZW58MHx8fHwxNzY3NDM1MzYzfDA&ixlib=rb-4.1.0&q=85",
+        "alt": "Academy Logo Concept",
+        "usage": "Temporary logo placeholder"
+      }
+    },
+    "icons": {
+      "library": "lucide-react",
+      "style": "Stroke width 1.5px, rounded line joins"
+    }
+  },
+  "accessibility": {
+    "contrast_check": "Ensure text meets APCA standards. Use dark slate (800/900) on light backgrounds.",
+    "focus_states": "Visible focus rings on all interactive elements (ring-2 ring-primary/50).",
+    "aria_labels": "Mandatory for all icon-only buttons."
+  },
+  "instructions_to_main_agent": [
+    "Use 'Outfit' font for all headings and 'Manrope' for body text.",
+    "Implement the 'Control Room' grid for the main dashboard view.",
+    "Use the defined color palette strictly. Do not use default Tailwind blue.",
+    "Apply 'glassmorphism' classes to sticky headers and modals.",
+    "Ensure all interactive elements have the 'data-testid' attribute.",
+    "Use the provided image URLs for placeholders.",
+    "Create a 'Layout' component that wraps pages and handles the sidebar/header structure.",
+    "Use Shadcn UI components but override their styles with the 'components' rules defined here."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy",
+    "Use glass-morphism effects with backdrop filters (12-24px blur)",
+    "You MUST NOT apply universal transition. Eg: transition: all. This results in breaking transforms. Always add transitions for specific interactive elements like button, input excluding transforms",
+    "You MUST NOT center align the app container, ie do not add .App { text-align: center; } in the css file. This disrupts the human natural reading flow of text",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style",
+    "NEVER: use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯📚🎭🎬🎪🎉🎊🎁🎀🎂🍰🎈🎨🎰💰💵💳🏦💎🪙💸🤑📊📈📉💹🔢🏆🥇 etc for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Subtle grain textures, noise overlays, custom cursors, selection states, and loading animations: separates good from extraordinary.",
+    "Main agent relies on these image URLs. Missing categories (especially sponsor logos) = main agent will use placeholder text which is FORBIDDEN",
+    "Prioritize using pre-existing components from src/components/ui when applicable",
+    "Create new components that match the style and conventions of existing components when needed",
+    "Examine existing components to understand the project's component patterns before creating new ones",
+    "Components MUST use named exports (export const ComponentName = ...)",
+    "Pages MUST use default exports (export default function PageName() {...})",
+    "Use sonner for toasts"
+  ]
+}
