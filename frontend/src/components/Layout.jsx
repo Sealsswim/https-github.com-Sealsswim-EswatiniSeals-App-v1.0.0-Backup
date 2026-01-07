@@ -42,6 +42,7 @@ const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/students', label: 'Students', icon: Users },
   { path: '/coaches', label: 'Coaches', icon: GraduationCap },
+  { path: '/schools', label: 'Schools', icon: School },
   { path: '/programs', label: 'Programs', icon: BookOpen },
   { path: '/locations', label: 'Locations', icon: MapPin },
   { path: '/lessons', label: 'Lessons', icon: Calendar },
