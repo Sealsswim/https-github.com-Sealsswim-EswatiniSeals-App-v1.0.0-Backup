@@ -618,6 +618,7 @@ async def log_activity(action: str, entity_type: str, entity_id: str, user: dict
 
 @api_router.post("/auth/register", response_model=TokenResponse)
 async def register(user_data: UserCreate):
+    """Admin-only registration for creating users"""
     existing = await db.users.find_one({"email": user_data.email})
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -627,7 +628,12 @@ async def register(user_data: UserCreate):
         "id": user_id,
         "email": user_data.email,
         "name": user_data.name,
+        "phone": user_data.phone,
         "role": user_data.role,
+        "status": "active",  # Admin-created users are active
+        "school_id": None,
+        "assigned_students": [],
+        "assigned_coach_id": None,
         "password_hash": get_password_hash(user_data.password),
         "created_at": datetime.now(timezone.utc).isoformat()
     }
@@ -641,15 +647,66 @@ async def register(user_data: UserCreate):
             email=user_data.email,
             name=user_data.name,
             role=user_data.role,
+            phone=user_data.phone,
+            status="active",
             created_at=user["created_at"]
         )
     )
+
+@api_router.post("/auth/self-register")
+async def self_register(user_data: UserRegister):
+    """Self-registration for parents/students - requires admin approval"""
+    existing = await db.users.find_one({"email": user_data.email})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Only allow parent/student self-registration
+    if user_data.role not in ["parent", "student"]:
+        raise HTTPException(status_code=400, detail="Self-registration only available for parents/students")
+    
+    user_id = str(uuid.uuid4())
+    user = {
+        "id": user_id,
+        "email": user_data.email,
+        "name": user_data.name,
+        "phone": user_data.phone,
+        "role": user_data.role,
+        "status": "pending",  # Requires admin approval
+        "school_id": None,
+        "assigned_students": [],
+        "assigned_coach_id": None,
+        "student_name": user_data.student_name,
+        "student_age": user_data.student_age,
+        "password_hash": get_password_hash(user_data.password),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.users.insert_one(user)
+    
+    # Create notification for admin
+    notification = {
+        "id": str(uuid.uuid4()),
+        "title": "New Registration Request",
+        "message": f"{user_data.name} ({user_data.role}) has requested access. Please review and approve.",
+        "type": "info",
+        "read": False,
+        "user_id": None,  # Broadcast to admins
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.notifications.insert_one(notification)
+    
+    return {"message": "Registration submitted. Awaiting admin approval.", "user_id": user_id}
 
 @api_router.post("/auth/login", response_model=TokenResponse)
 async def login(credentials: UserLogin):
     user = await db.users.find_one({"email": credentials.email}, {"_id": 0})
     if not user or not verify_password(credentials.password, user["password_hash"]):
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    # Check user status
+    if user.get("status") == "pending":
+        raise HTTPException(status_code=403, detail="Account pending approval. Please wait for admin to approve your registration.")
+    if user.get("status") == "inactive":
+        raise HTTPException(status_code=403, detail="Account is inactive. Please contact administrator.")
     
     token = create_access_token({"sub": user["id"], "role": user["role"]})
     return TokenResponse(
@@ -659,6 +716,11 @@ async def login(credentials: UserLogin):
             email=user["email"],
             name=user["name"],
             role=user["role"],
+            phone=user.get("phone"),
+            status=user.get("status", "active"),
+            school_id=user.get("school_id"),
+            assigned_students=user.get("assigned_students", []),
+            assigned_coach_id=user.get("assigned_coach_id"),
             created_at=user["created_at"]
         )
     )
@@ -670,8 +732,139 @@ async def get_me(current_user: dict = Depends(get_current_user)):
         email=current_user["email"],
         name=current_user["name"],
         role=current_user["role"],
+        phone=current_user.get("phone"),
+        status=current_user.get("status", "active"),
+        school_id=current_user.get("school_id"),
+        assigned_students=current_user.get("assigned_students", []),
+        assigned_coach_id=current_user.get("assigned_coach_id"),
         created_at=current_user["created_at"]
     )
+
+# ==================== USER MANAGEMENT ENDPOINTS ====================
+
+@api_router.get("/users")
+async def get_users(
+    status: Optional[str] = None,
+    role: Optional[str] = None,
+    current_user: dict = Depends(require_manager)
+):
+    """Get all users (manager+ access)"""
+    query = {}
+    if status:
+        query["status"] = status
+    if role:
+        query["role"] = role
+    
+    users = await db.users.find(query, {"_id": 0, "password_hash": 0}).sort("created_at", -1).to_list(1000)
+    return users
+
+@api_router.get("/users/pending")
+async def get_pending_users(current_user: dict = Depends(require_admin)):
+    """Get users pending approval (admin only)"""
+    users = await db.users.find({"status": "pending"}, {"_id": 0, "password_hash": 0}).sort("created_at", -1).to_list(100)
+    return users
+
+@api_router.post("/users/{user_id}/approve")
+async def approve_user(
+    user_id: str,
+    school_id: Optional[str] = None,
+    assigned_coach_id: Optional[str] = None,
+    current_user: dict = Depends(require_admin)
+):
+    """Approve a pending user registration"""
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    update_data = {"status": "active"}
+    if school_id:
+        update_data["school_id"] = school_id
+    if assigned_coach_id:
+        update_data["assigned_coach_id"] = assigned_coach_id
+    
+    await db.users.update_one({"id": user_id}, {"$set": update_data})
+    
+    # Notify user
+    notification = {
+        "id": str(uuid.uuid4()),
+        "title": "Account Approved! 🎉",
+        "message": "Your account has been approved. You can now log in to the system.",
+        "type": "success",
+        "read": False,
+        "user_id": user_id,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.notifications.insert_one(notification)
+    
+    await log_activity("approved", "user", user_id, current_user, f"Approved user {user['name']}")
+    
+    return {"message": "User approved successfully"}
+
+@api_router.post("/users/{user_id}/reject")
+async def reject_user(user_id: str, current_user: dict = Depends(require_admin)):
+    """Reject a pending user registration"""
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    await db.users.update_one({"id": user_id}, {"$set": {"status": "rejected"}})
+    
+    await log_activity("rejected", "user", user_id, current_user, f"Rejected user {user['name']}")
+    
+    return {"message": "User rejected"}
+
+@api_router.put("/users/{user_id}")
+async def update_user(
+    user_id: str,
+    user_update: UserUpdate,
+    current_user: dict = Depends(require_admin)
+):
+    """Update user details (admin only)"""
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    update_data = {k: v for k, v in user_update.model_dump().items() if v is not None}
+    if update_data:
+        await db.users.update_one({"id": user_id}, {"$set": update_data})
+    
+    await log_activity("updated", "user", user_id, current_user, f"Updated user {user['name']}")
+    
+    return {"message": "User updated successfully"}
+
+@api_router.post("/users/{user_id}/reset-password")
+async def reset_user_password(
+    user_id: str,
+    password_data: PasswordReset,
+    current_user: dict = Depends(require_admin)
+):
+    """Reset a user's password (admin only)"""
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    new_hash = get_password_hash(password_data.new_password)
+    await db.users.update_one({"id": user_id}, {"$set": {"password_hash": new_hash}})
+    
+    await log_activity("reset_password", "user", user_id, current_user, f"Reset password for {user['name']}")
+    
+    return {"message": "Password reset successfully"}
+
+@api_router.delete("/users/{user_id}")
+async def delete_user(user_id: str, current_user: dict = Depends(require_admin)):
+    """Delete a user (admin only)"""
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    if user["id"] == current_user["id"]:
+        raise HTTPException(status_code=400, detail="Cannot delete your own account")
+    
+    await db.users.delete_one({"id": user_id})
+    
+    await log_activity("deleted", "user", user_id, current_user, f"Deleted user {user['name']}")
+    
+    return {"message": "User deleted successfully"}
 
 # ==================== STUDENTS ENDPOINTS ====================
 
