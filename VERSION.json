@@ -1,37 +1,29 @@
 {
-  "version": "1.0.0",
-  "release": "Production",
-  "status": "LOCKED",
-  "locked_date": "2026-01-04",
-  "base_repo": "Sealsswim/EswatiniSeals-App-v1.0.0-Backup",
-  "features_frozen": true,
-  "changes_allowed": "critical_bug_fixes_only",
-  "build_info": {
-    "frontend": "React 18 + Tailwind CSS",
-    "backend": "FastAPI + MongoDB",
-    "authentication": "JWT"
-  },
-  "locked_features": [
-    "Dashboard with real-time alerts",
-    "Student management with photo upload",
-    "Coach management with photo upload",
-    "Program management",
-    "Location management", 
-    "Lesson scheduling and completion",
-    "Certificate generation with admin approval",
-    "Calendar view",
-    "Reports (PDF/CSV export)",
-    "Activity feed",
-    "About page with gallery management",
-    "Settings with logo/signature upload",
-    "Email notifications"
-  ],
-  "enhancements_applied": [
-    "Real-time dashboard alerts panel",
-    "Coach photo upload in Add/Edit dialogs",
-    "About page gallery upload/edit/delete",
-    "Clickable ES logo and student photos",
-    "Certificate auto-generation with admin approval",
-    "Digital signature on certificates"
-  ]
+  "version": "1.1.0",
+  "release": "Development",
+  "status": "IN_PROGRESS",
+  "phase": "Phase 1 - Roles & Schools",
+  "base_version": "1.0.0",
+  "features_v1.1": {
+    "phase1": {
+      "status": "in_progress",
+      "features": [
+        "Role-based permissions (Admin, Manager, Coach, Parent, Student)",
+        "Self-registration with admin approval",
+        "Schools module with 15 pre-populated schools",
+        "School detail pages with tabs",
+        "Teacher management",
+        "User management (approve, reject, reset password)"
+      ]
+    },
+    "phase2": {
+      "status": "planned",
+      "features": [
+        "Landing page with programs",
+        "Video and flyer uploads",
+        "Social media integration",
+        "Feedback system"
+      ]
+    }
+  }
 }
