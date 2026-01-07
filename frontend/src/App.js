@@ -6,6 +6,7 @@ import { Layout } from './components/Layout';
 
 // Pages
 import Login from './pages/Login';
+import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import Students from './pages/Students';
 import StudentDetail from './pages/StudentDetail';
@@ -19,6 +20,9 @@ import ActivityFeed from './pages/ActivityFeed';
 import About from './pages/About';
 import Settings from './pages/Settings';
 import Manual from './pages/Manual';
+import Schools from './pages/Schools';
+import SchoolDetail from './pages/SchoolDetail';
+import UserManagement from './pages/UserManagement';
 
 import '@fontsource/outfit/300.css';
 import '@fontsource/outfit/400.css';
@@ -34,8 +38,8 @@ import '@fontsource/manrope/700.css';
 import './App.css';
 
 // Protected Route Component
-const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated, loading } = useAuth();
+const ProtectedRoute = ({ children, adminOnly = false }) => {
+  const { isAuthenticated, loading, user } = useAuth();
   
   if (loading) {
     return (
@@ -47,6 +51,10 @@ const ProtectedRoute = ({ children }) => {
   
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (adminOnly && user?.role !== 'admin') {
+    return <Navigate to="/dashboard" replace />;
   }
   
   return <Layout>{children}</Layout>;
@@ -76,6 +84,7 @@ function AppRoutes() {
     <Routes>
       {/* Public Routes */}
       <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+      <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
       
       {/* Protected Routes */}
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
@@ -91,6 +100,9 @@ function AppRoutes() {
       <Route path="/about" element={<ProtectedRoute><About /></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
       <Route path="/manual" element={<ProtectedRoute><Manual /></ProtectedRoute>} />
+      <Route path="/schools" element={<ProtectedRoute><Schools /></ProtectedRoute>} />
+      <Route path="/schools/:id" element={<ProtectedRoute><SchoolDetail /></ProtectedRoute>} />
+      <Route path="/users" element={<ProtectedRoute adminOnly><UserManagement /></ProtectedRoute>} />
       
       {/* Default redirect */}
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
