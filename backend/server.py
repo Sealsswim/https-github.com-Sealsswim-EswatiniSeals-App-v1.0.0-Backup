@@ -1878,6 +1878,175 @@ async def generate_certificate(student_id: str, current_user: dict = Depends(get
         headers={"Content-Disposition": f"attachment; filename=certificate_{student['name'].replace(' ', '_')}.pdf"}
     )
 
+# ==================== SCHOOLS ENDPOINTS ====================
+
+@api_router.get("/schools")
+async def get_schools(current_user: dict = Depends(get_current_user)):
+    """Get all schools"""
+    schools = await db.schools.find({}, {"_id": 0}).sort("name", 1).to_list(100)
+    
+    # Add counts
+    for school in schools:
+        school["student_count"] = await db.students.count_documents({"school_id": school["id"]})
+        school["teacher_count"] = await db.teachers.count_documents({"school_id": school["id"]})
+    
+    return schools
+
+@api_router.get("/schools/{school_id}")
+async def get_school(school_id: str, current_user: dict = Depends(get_current_user)):
+    """Get a specific school with details"""
+    school = await db.schools.find_one({"id": school_id}, {"_id": 0})
+    if not school:
+        raise HTTPException(status_code=404, detail="School not found")
+    
+    # Get students
+    students = await db.students.find({"school_id": school_id}, {"_id": 0}).to_list(500)
+    for student in students:
+        program = await db.programs.find_one({"id": student["program_id"]}, {"_id": 0, "name": 1})
+        student["program_name"] = program["name"] if program else None
+        
+        coach = await db.coaches.find_one({"id": student.get("assigned_coach_id")}, {"_id": 0, "name": 1})
+        student["coach_name"] = coach["name"] if coach else None
+        
+        lessons_completed = await db.lessons.count_documents({"student_id": student["id"], "status": "completed"})
+        student["lessons_attended"] = lessons_completed
+    
+    # Get teachers
+    teachers = await db.teachers.find({"school_id": school_id}, {"_id": 0}).to_list(100)
+    
+    school["students"] = students
+    school["teachers"] = teachers
+    school["student_count"] = len(students)
+    school["teacher_count"] = len(teachers)
+    
+    return school
+
+@api_router.post("/schools")
+async def create_school(school_data: SchoolCreate, current_user: dict = Depends(require_admin)):
+    """Create a new school"""
+    school_id = str(uuid.uuid4())
+    school = {
+        "id": school_id,
+        **school_data.model_dump(),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.schools.insert_one(school)
+    
+    await log_activity("created", "school", school_id, current_user, f"Created school {school_data.name}")
+    
+    return {"id": school_id, "message": "School created successfully"}
+
+@api_router.put("/schools/{school_id}")
+async def update_school(
+    school_id: str, 
+    school_update: SchoolUpdate, 
+    current_user: dict = Depends(require_admin)
+):
+    """Update a school"""
+    school = await db.schools.find_one({"id": school_id})
+    if not school:
+        raise HTTPException(status_code=404, detail="School not found")
+    
+    update_data = {k: v for k, v in school_update.model_dump().items() if v is not None}
+    if update_data:
+        await db.schools.update_one({"id": school_id}, {"$set": update_data})
+    
+    await log_activity("updated", "school", school_id, current_user, f"Updated school {school['name']}")
+    
+    return {"message": "School updated successfully"}
+
+@api_router.delete("/schools/{school_id}")
+async def delete_school(school_id: str, current_user: dict = Depends(require_admin)):
+    """Delete a school"""
+    school = await db.schools.find_one({"id": school_id})
+    if not school:
+        raise HTTPException(status_code=404, detail="School not found")
+    
+    # Check if school has students
+    student_count = await db.students.count_documents({"school_id": school_id})
+    if student_count > 0:
+        raise HTTPException(status_code=400, detail=f"Cannot delete school with {student_count} students")
+    
+    await db.schools.delete_one({"id": school_id})
+    await db.teachers.delete_many({"school_id": school_id})
+    
+    await log_activity("deleted", "school", school_id, current_user, f"Deleted school {school['name']}")
+    
+    return {"message": "School deleted successfully"}
+
+# ==================== TEACHERS ENDPOINTS ====================
+
+@api_router.get("/teachers")
+async def get_teachers(
+    school_id: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get all teachers"""
+    query = {}
+    if school_id:
+        query["school_id"] = school_id
+    
+    teachers = await db.teachers.find(query, {"_id": 0}).sort("name", 1).to_list(500)
+    
+    # Add school names
+    for teacher in teachers:
+        school = await db.schools.find_one({"id": teacher["school_id"]}, {"_id": 0, "name": 1})
+        teacher["school_name"] = school["name"] if school else None
+    
+    return teachers
+
+@api_router.post("/teachers")
+async def create_teacher(teacher_data: TeacherCreate, current_user: dict = Depends(require_manager)):
+    """Create a new teacher"""
+    # Verify school exists
+    school = await db.schools.find_one({"id": teacher_data.school_id})
+    if not school:
+        raise HTTPException(status_code=404, detail="School not found")
+    
+    teacher_id = str(uuid.uuid4())
+    teacher = {
+        "id": teacher_id,
+        **teacher_data.model_dump(),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.teachers.insert_one(teacher)
+    
+    await log_activity("created", "teacher", teacher_id, current_user, f"Created teacher {teacher_data.name}")
+    
+    return {"id": teacher_id, "message": "Teacher created successfully"}
+
+@api_router.put("/teachers/{teacher_id}")
+async def update_teacher(
+    teacher_id: str,
+    teacher_update: TeacherUpdate,
+    current_user: dict = Depends(require_manager)
+):
+    """Update a teacher"""
+    teacher = await db.teachers.find_one({"id": teacher_id})
+    if not teacher:
+        raise HTTPException(status_code=404, detail="Teacher not found")
+    
+    update_data = {k: v for k, v in teacher_update.model_dump().items() if v is not None}
+    if update_data:
+        await db.teachers.update_one({"id": teacher_id}, {"$set": update_data})
+    
+    await log_activity("updated", "teacher", teacher_id, current_user, f"Updated teacher {teacher['name']}")
+    
+    return {"message": "Teacher updated successfully"}
+
+@api_router.delete("/teachers/{teacher_id}")
+async def delete_teacher(teacher_id: str, current_user: dict = Depends(require_manager)):
+    """Delete a teacher"""
+    teacher = await db.teachers.find_one({"id": teacher_id})
+    if not teacher:
+        raise HTTPException(status_code=404, detail="Teacher not found")
+    
+    await db.teachers.delete_one({"id": teacher_id})
+    
+    await log_activity("deleted", "teacher", teacher_id, current_user, f"Deleted teacher {teacher['name']}")
+    
+    return {"message": "Teacher deleted successfully"}
+
 # ==================== SEED DATA ENDPOINT ====================
 
 @api_router.post("/seed-data")
