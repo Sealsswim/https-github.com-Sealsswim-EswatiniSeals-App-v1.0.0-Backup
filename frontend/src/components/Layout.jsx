@@ -22,6 +22,8 @@ import {
   HelpCircle,
   Camera,
   Loader2,
+  School,
+  UserCog,
 } from 'lucide-react';
 import { Button } from './ui/button';
 import {
