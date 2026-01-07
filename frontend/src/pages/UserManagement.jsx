@@ -480,14 +480,14 @@ const UserManagement = () => {
               <div className="space-y-2">
                 <Label>Assign to School (optional)</Label>
                 <Select
-                  value={approvalData.school_id}
-                  onValueChange={(v) => setApprovalData({ ...approvalData, school_id: v })}
+                  value={approvalData.school_id || "none"}
+                  onValueChange={(v) => setApprovalData({ ...approvalData, school_id: v === "none" ? "" : v })}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select school" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">No school</SelectItem>
+                    <SelectItem value="none">No school</SelectItem>
                     {schools.map((school) => (
                       <SelectItem key={school.id} value={school.id}>{school.name}</SelectItem>
                     ))}
@@ -498,14 +498,14 @@ const UserManagement = () => {
               <div className="space-y-2">
                 <Label>Assign Coach (optional)</Label>
                 <Select
-                  value={approvalData.assigned_coach_id}
-                  onValueChange={(v) => setApprovalData({ ...approvalData, assigned_coach_id: v })}
+                  value={approvalData.assigned_coach_id || "none"}
+                  onValueChange={(v) => setApprovalData({ ...approvalData, assigned_coach_id: v === "none" ? "" : v })}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select coach" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">No coach</SelectItem>
+                    <SelectItem value="none">No coach</SelectItem>
                     {coaches.map((coach) => (
                       <SelectItem key={coach.id} value={coach.id}>{coach.name}</SelectItem>
                     ))}
