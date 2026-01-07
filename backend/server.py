@@ -200,6 +200,8 @@ class StudentCreate(StudentBase):
 class StudentUpdate(BaseModel):
     name: Optional[str] = None
     age: Optional[int] = None
+    sex: Optional[str] = None
+    grade: Optional[str] = None
     email: Optional[str] = None
     phone: Optional[str] = None
     guardian_name: Optional[str] = None
@@ -207,6 +209,9 @@ class StudentUpdate(BaseModel):
     photo_url: Optional[str] = None
     program_id: Optional[str] = None
     location_id: Optional[str] = None
+    school_id: Optional[str] = None
+    assigned_coach_id: Optional[str] = None
+    user_id: Optional[str] = None
     status: Optional[str] = None
 
 class StudentResponse(BaseModel):
@@ -214,6 +219,8 @@ class StudentResponse(BaseModel):
     id: str
     name: str
     age: int
+    sex: Optional[str] = None
+    grade: Optional[str] = None
     email: Optional[str] = None
     phone: Optional[str] = None
     guardian_name: Optional[str] = None
@@ -221,6 +228,9 @@ class StudentResponse(BaseModel):
     photo_url: Optional[str] = None
     program_id: str
     location_id: str
+    school_id: Optional[str] = None
+    assigned_coach_id: Optional[str] = None
+    user_id: Optional[str] = None
     status: str
     enrollment_date: str
     created_at: str
@@ -229,6 +239,8 @@ class StudentResponse(BaseModel):
     progress_percent: float = 0.0
     program_name: Optional[str] = None
     location_name: Optional[str] = None
+    school_name: Optional[str] = None
+    coach_name: Optional[str] = None
 
 class CoachBase(BaseModel):
     name: str
