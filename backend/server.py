@@ -1069,33 +1069,28 @@ async def create_student(student_data: StudentCreate, current_user: dict = Depen
     
     # Create initial lessons for the student
     program = await db.programs.find_one({"id": student_data.program_id}, {"_id": 0})
-    if program:
-        coach_id = program["coach_ids"][0] if program["coach_ids"] else None
-        if coach_id:
-            for i in range(program["total_lessons"]):
-                lesson_date = datetime.now(timezone.utc) + timedelta(weeks=i)
-                lesson = {
-                    "id": str(uuid.uuid4()),
-                    "student_id": student_id,
-                    "program_id": student_data.program_id,
-                    "coach_id": coach_id,
-                    "location_id": student_data.location_id,
-                    "scheduled_date": lesson_date.strftime("%Y-%m-%d"),
-                    "status": "scheduled",
-                    "lesson_number": i + 1,
-                    "created_at": now
-                }
-                await db.lessons.insert_one(lesson)
+    total_lessons = student_data.lesson_package or (program["total_lessons"] if program else 10)
+    coach_id = student_data.assigned_coach_id or (program["coach_ids"][0] if program and program.get("coach_ids") else None)
     
-    await log_activity("created", "student", student_id, current_user, f"Created student: {student_data.name}")
+    if coach_id:
+        for i in range(total_lessons):
+            lesson_date = datetime.now(timezone.utc) + timedelta(weeks=i)
+            lesson = {
+                "id": str(uuid.uuid4()),
+                "student_id": student_id,
+                "program_id": student_data.program_id,
+                "coach_id": coach_id,
+                "location_id": student_data.location_id,
+                "scheduled_date": lesson_date.strftime("%Y-%m-%d"),
+                "status": "scheduled",
+                "lesson_number": i + 1,
+                "created_at": now
+            }
+            await db.lessons.insert_one(lesson)
     
-    return StudentResponse(
-        **student,
-        lessons_completed=0,
-        lessons_total=program["total_lessons"] if program else 10,
-        progress_percent=0.0,
-        program_name=program["name"] if program else None
-    )
+    await log_activity("created", "student", student_id, current_user, f"Created student: {name}")
+    
+    return await build_student_response(student)
 
 @api_router.put("/students/{student_id}", response_model=StudentResponse)
 async def update_student(student_id: str, student_data: StudentUpdate, current_user: dict = Depends(require_admin_or_coach)):
