@@ -383,6 +383,12 @@ const SchoolDetail = () => {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle>Students</CardTitle>
+              {canEdit() && (
+                <Button onClick={openAddStudentDialog} data-testid="add-student-btn">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Student
+                </Button>
+              )}
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
@@ -398,12 +404,13 @@ const SchoolDetail = () => {
                       <TableHead className="text-center">Lessons</TableHead>
                       <TableHead>Program</TableHead>
                       <TableHead>Coach</TableHead>
+                      {canEdit() && <TableHead className="text-right">Actions</TableHead>}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {!school.students?.length ? (
                       <TableRow>
-                        <TableCell colSpan={9} className="text-center py-8 text-slate-400">
+                        <TableCell colSpan={10} className="text-center py-8 text-slate-400">
                           No students enrolled from this school
                         </TableCell>
                       </TableRow>
@@ -416,20 +423,32 @@ const SchoolDetail = () => {
                           data-testid={`student-row-${student.id}`}
                         >
                           <TableCell className="sticky left-0 bg-white font-medium">
-                            {student.name}
+                            {student.name || `${student.first_name} ${student.last_name}`}
                           </TableCell>
                           <TableCell>{student.grade || '-'}</TableCell>
                           <TableCell>{student.age}</TableCell>
                           <TableCell className="capitalize">{student.sex || '-'}</TableCell>
                           <TableCell>{student.guardian_name || '-'}</TableCell>
-                          <TableCell>{student.guardian_phone || '-'}</TableCell>
+                          <TableCell>{student.guardian_primary_phone || student.guardian_phone || '-'}</TableCell>
                           <TableCell className="text-center">
-                            <Badge variant="secondary">{student.lessons_attended || 0}</Badge>
+                            <Badge variant="secondary">{student.lessons_attended || student.lessons_completed || 0}</Badge>
                           </TableCell>
                           <TableCell>
                             <Badge variant="outline">{student.program_name || '-'}</Badge>
                           </TableCell>
                           <TableCell>{student.coach_name || '-'}</TableCell>
+                          {canEdit() && (
+                            <TableCell className="text-right">
+                              <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                                <Button size="sm" variant="ghost" onClick={() => openEditStudentDialog(student)}>
+                                  <Edit className="w-4 h-4" />
+                                </Button>
+                                <Button size="sm" variant="ghost" className="text-red-500" onClick={() => handleDeleteStudent(student.id)}>
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          )}
                         </TableRow>
                       ))
                     )}
