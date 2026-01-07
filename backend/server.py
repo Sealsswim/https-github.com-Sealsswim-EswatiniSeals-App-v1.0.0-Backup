@@ -2067,10 +2067,47 @@ async def seed_database():
         "email": "admin@eswatiniseals.com",
         "name": "Admin User",
         "role": "admin",
+        "status": "active",
+        "phone": "+268 7681 7515",
+        "school_id": None,
+        "assigned_students": [],
+        "assigned_coach_id": None,
         "password_hash": get_password_hash("admin123"),
         "created_at": now
     }
     await db.users.insert_one(admin)
+    
+    # Pre-populate 15 Schools (names only, no teachers/principals)
+    schools_data = [
+        "Annadale Preschool",
+        "Annadale Primary",
+        "Khazakali Primary",
+        "Lechwelight Primary",
+        "Apex Primary",
+        "Premier Primary",
+        "Bayandza Primary",
+        "Kobe Primary",
+        "Little School Primary",
+        "SDA Primary",
+        "Brilliant Stars Preschool",
+        "Lingiwe Preschool",
+        "Barney & Friends Preschool",
+        "Siyatfutfuka Academy",
+        "Nhlangano"
+    ]
+    
+    school_ids = []
+    for school_name in schools_data:
+        school_id = str(uuid.uuid4())
+        school_ids.append(school_id)
+        await db.schools.insert_one({
+            "id": school_id,
+            "name": school_name,
+            "address": None,
+            "principal_name": None,
+            "principal_contact": None,
+            "created_at": now
+        })
     
     # Create coaches
     coach_ids = []
