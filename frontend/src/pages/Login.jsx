@@ -204,12 +204,27 @@ const Login = () => {
 
               <div className="mt-6 pt-6 border-t border-slate-100">
                 <p className="text-sm text-slate-500 text-center mb-3">
-                  First time? Initialize the database with sample data
+                  Don&apos;t have an account?
                 </p>
                 <Button
                   type="button"
                   variant="outline"
                   className="w-full rounded-full"
+                  onClick={() => navigate('/register')}
+                  data-testid="register-btn"
+                >
+                  Register as Parent/Student
+                </Button>
+              </div>
+
+              <div className="mt-4 pt-4 border-t border-slate-100">
+                <p className="text-sm text-slate-500 text-center mb-3">
+                  First time? Initialize the database with sample data
+                </p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full text-slate-500"
                   onClick={handleSeedData}
                   disabled={seeding}
                   data-testid="seed-data-btn"
