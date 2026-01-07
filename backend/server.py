@@ -60,11 +60,12 @@ logger = logging.getLogger(__name__)
 
 # ==================== MODELS ====================
 
-# Role definitions
+# Role definitions with hierarchy
 ROLES = {
     "admin": {"level": 100, "description": "Full access - Owner/Admin"},
     "manager": {"level": 80, "description": "Manage students, coaches, programs"},
     "coach": {"level": 50, "description": "View assigned students, mark lessons"},
+    "viewer": {"level": 30, "description": "Read-only analytics, no personal data"},
     "parent": {"level": 20, "description": "View child progress only"},
     "student": {"level": 10, "description": "View own progress only"},
 }
@@ -72,7 +73,7 @@ ROLES = {
 class UserBase(BaseModel):
     email: str
     name: str
-    role: str = "student"  # admin, manager, coach, parent, student
+    role: str = "student"  # admin, manager, coach, viewer, parent, student
     phone: Optional[str] = None
 
 class UserCreate(UserBase):
