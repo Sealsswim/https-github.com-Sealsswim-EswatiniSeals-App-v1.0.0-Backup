@@ -782,10 +782,13 @@ const SchoolDetail = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <Label>Assigned Coach</Label>
-                  <Select value={studentForm.assigned_coach_id} onValueChange={(v) => setStudentForm({ ...studentForm, assigned_coach_id: v })}>
+                  <Select 
+                    value={studentForm.assigned_coach_id || "none"} 
+                    onValueChange={(v) => setStudentForm({ ...studentForm, assigned_coach_id: v === "none" ? "" : v })}
+                  >
                     <SelectTrigger><SelectValue placeholder="Select coach" /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">No coach assigned</SelectItem>
+                      <SelectItem value="none">No coach assigned</SelectItem>
                       {coaches.map((c) => (
                         <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                       ))}
