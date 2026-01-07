@@ -902,13 +902,72 @@ async def delete_user(user_id: str, current_user: dict = Depends(require_admin))
 
 # ==================== STUDENTS ENDPOINTS ====================
 
-@api_router.get("/students", response_model=List[StudentResponse])
+# Helper function to calculate age from date of birth
+def calculate_age(date_of_birth: str) -> int:
+    if not date_of_birth:
+        return 0
+    try:
+        dob = datetime.strptime(date_of_birth, "%Y-%m-%d")
+        today = datetime.now()
+        age = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+        return max(0, age)
+    except:
+        return 0
+
+# Helper to build student response with all computed fields
+async def build_student_response(student: dict) -> dict:
+    program = await db.programs.find_one({"id": student["program_id"]}, {"_id": 0})
+    location = await db.locations.find_one({"id": student["location_id"]}, {"_id": 0})
+    school = await db.schools.find_one({"id": student.get("school_id")}, {"_id": 0}) if student.get("school_id") else None
+    coach = await db.coaches.find_one({"id": student.get("assigned_coach_id")}, {"_id": 0}) if student.get("assigned_coach_id") else None
+    
+    lessons_completed = await db.lessons.count_documents({"student_id": student["id"], "status": "completed"})
+    total_lessons = student.get("lesson_package") or (program["total_lessons"] if program else 10)
+    lessons_remaining = max(0, total_lessons - lessons_completed)
+    progress = (lessons_completed / total_lessons * 100) if total_lessons > 0 else 0
+    
+    # Certificate status
+    certificate = await db.certificates.find_one({"student_id": student["id"]}, {"_id": 0})
+    certificate_eligible = progress >= 100
+    
+    # Compute name from first_name + last_name
+    first_name = student.get("first_name", "")
+    last_name = student.get("last_name", "")
+    name = f"{first_name} {last_name}".strip() or student.get("name", "Unknown")
+    
+    # Calculate age from date_of_birth
+    age = calculate_age(student.get("date_of_birth")) if student.get("date_of_birth") else student.get("age", 0)
+    
+    return {
+        **student,
+        "name": name,
+        "first_name": first_name or name.split()[0] if name else "",
+        "last_name": last_name or " ".join(name.split()[1:]) if name and len(name.split()) > 1 else "",
+        "age": age,
+        "lessons_completed": lessons_completed,
+        "lessons_remaining": lessons_remaining,
+        "lessons_total": total_lessons,
+        "progress_percent": round(progress, 1),
+        "program_name": program["name"] if program else None,
+        "location_name": location["name"] if location else None,
+        "school_name": school["name"] if school else None,
+        "coach_name": coach["name"] if coach else None,
+        "certificate_eligible": certificate_eligible,
+        "certificate_status": certificate.get("approved") and "approved" or "pending" if certificate else None,
+        "certificate_id": certificate.get("id") if certificate else None,
+        "certificate_issue_date": certificate.get("approved_at") if certificate and certificate.get("approved") else None,
+        "certificate_approved_by": certificate.get("approved_by") if certificate else None,
+    }
+
+@api_router.get("/students")
 async def get_students(
     status: Optional[str] = None,
     program_id: Optional[str] = None,
     location_id: Optional[str] = None,
+    school_id: Optional[str] = None,
     current_user: dict = Depends(get_current_user)
 ):
+    """Get students with role-based filtering"""
     query = {}
     if status:
         query["status"] = status
@@ -916,69 +975,93 @@ async def get_students(
         query["program_id"] = program_id
     if location_id:
         query["location_id"] = location_id
+    if school_id:
+        query["school_id"] = school_id
+    
+    user_role = current_user.get("role", "viewer")
+    
+    # Role-based filtering
+    if user_role == "parent":
+        # Parents only see their linked students
+        query["linked_parent_account_id"] = current_user["id"]
+    elif user_role == "student":
+        # Students only see themselves (if they have a student record)
+        query["linked_parent_account_id"] = current_user["id"]
+    elif user_role == "coach":
+        # Coaches see only assigned students
+        query["assigned_coach_id"] = current_user.get("id")
+    elif user_role == "viewer":
+        # Viewers get limited data (no personal info) - handle at response level
+        pass
+    # Admin and Manager get full access - no additional filtering
     
     students = await db.students.find(query, {"_id": 0}).to_list(1000)
     
-    # Enrich with program and location names and lesson counts
-    programs = {p["id"]: p["name"] for p in await db.programs.find({}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
-    locations = {l["id"]: l["name"] for l in await db.locations.find({}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
-    program_lessons = {p["id"]: p["total_lessons"] for p in await db.programs.find({}, {"_id": 0, "id": 1, "total_lessons": 1}).to_list(100)}
-    
-    # Batch query for lesson counts to avoid N+1 problem
-    lesson_counts_pipeline = [
-        {"$match": {"status": "completed"}},
-        {"$group": {"_id": "$student_id", "count": {"$sum": 1}}}
-    ]
-    lesson_counts = await db.lessons.aggregate(lesson_counts_pipeline).to_list(None)
-    lesson_count_map = {item["_id"]: item["count"] for item in lesson_counts}
-    
     result = []
     for s in students:
-        lessons_completed = lesson_count_map.get(s["id"], 0)
-        total_lessons = program_lessons.get(s["program_id"], 10)
-        progress = (lessons_completed / total_lessons * 100) if total_lessons > 0 else 0
+        student_data = await build_student_response(s)
         
-        result.append(StudentResponse(
-            **s,
-            lessons_completed=lessons_completed,
-            lessons_total=total_lessons,
-            progress_percent=round(progress, 1),
-            program_name=programs.get(s["program_id"]),
-            location_name=locations.get(s["location_id"])
-        ))
+        # Remove sensitive data for viewers
+        if user_role == "viewer":
+            student_data.pop("guardian_name", None)
+            student_data.pop("guardian_primary_phone", None)
+            student_data.pop("guardian_secondary_phone", None)
+            student_data.pop("guardian_email", None)
+            student_data.pop("progress_notes", None)
+        
+        result.append(student_data)
     
     return result
 
-@api_router.get("/students/{student_id}", response_model=StudentResponse)
+@api_router.get("/students/{student_id}")
 async def get_student(student_id: str, current_user: dict = Depends(get_current_user)):
+    """Get single student with role-based access control"""
     student = await db.students.find_one({"id": student_id}, {"_id": 0})
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
     
-    program = await db.programs.find_one({"id": student["program_id"]}, {"_id": 0})
-    location = await db.locations.find_one({"id": student["location_id"]}, {"_id": 0})
+    user_role = current_user.get("role", "viewer")
     
-    lessons_completed = await db.lessons.count_documents({"student_id": student_id, "status": "completed"})
-    total_lessons = program["total_lessons"] if program else 10
-    progress = (lessons_completed / total_lessons * 100) if total_lessons > 0 else 0
+    # Access control
+    if user_role == "parent":
+        if student.get("linked_parent_account_id") != current_user["id"]:
+            raise HTTPException(status_code=403, detail="Access denied - not your child")
+    elif user_role == "student":
+        if student.get("linked_parent_account_id") != current_user["id"]:
+            raise HTTPException(status_code=403, detail="Access denied")
+    elif user_role == "coach":
+        if student.get("assigned_coach_id") != current_user.get("id"):
+            raise HTTPException(status_code=403, detail="Access denied - not assigned to you")
+    elif user_role == "viewer":
+        # Viewers can view but with limited data
+        pass
+    # Admin and Manager have full access
     
-    return StudentResponse(
-        **student,
-        lessons_completed=lessons_completed,
-        lessons_total=total_lessons,
-        progress_percent=round(progress, 1),
-        program_name=program["name"] if program else None,
-        location_name=location["name"] if location else None
-    )
+    student_data = await build_student_response(student)
+    
+    # Remove sensitive data for viewers
+    if user_role == "viewer":
+        student_data.pop("guardian_name", None)
+        student_data.pop("guardian_primary_phone", None)
+        student_data.pop("guardian_secondary_phone", None)
+        student_data.pop("guardian_email", None)
+        student_data.pop("progress_notes", None)
+    
+    return student_data
 
-@api_router.post("/students", response_model=StudentResponse)
-async def create_student(student_data: StudentCreate, current_user: dict = Depends(require_admin_or_coach)):
+@api_router.post("/students")
+async def create_student(student_data: StudentCreate, current_user: dict = Depends(require_manager)):
+    """Create a new student (Manager+ access)"""
     student_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
+    
+    # Compute name for backward compatibility
+    name = f"{student_data.first_name} {student_data.last_name}".strip()
     
     student = {
         "id": student_id,
         **student_data.model_dump(),
+        "name": name,  # Store combined name for compatibility
         "enrollment_date": student_data.enrollment_date or now.split("T")[0],
         "created_at": now
     }
