@@ -2257,7 +2257,8 @@ async def seed_database():
             "coaches": len(coaches_data),
             "locations": len(locations_data),
             "programs": len(programs_data),
-            "students": len(students_data)
+            "students": len(students_data),
+            "schools": len(schools_data)
         }
     }
 
