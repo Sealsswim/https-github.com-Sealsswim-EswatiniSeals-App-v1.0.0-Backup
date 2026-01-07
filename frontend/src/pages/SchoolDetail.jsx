@@ -617,7 +617,7 @@ const SchoolDetail = () => {
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm text-slate-500">Lessons Attended</p>
-                  <p className="font-medium">{selectedStudent.lessons_attended || 0}</p>
+                  <p className="font-medium">{selectedStudent.lessons_attended || selectedStudent.lessons_completed || 0}</p>
                 </div>
               </div>
 
@@ -634,6 +634,188 @@ const SchoolDetail = () => {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Add/Edit Student Dialog */}
+      <Dialog open={studentDialogOpen} onOpenChange={(open) => { setStudentDialogOpen(open); if (!open) resetStudentForm(); }}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{selectedStudentForEdit ? 'Edit Student' : 'Add New Student'}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleStudentSubmit} className="space-y-4">
+            {/* Personal Info */}
+            <div className="space-y-3">
+              <h4 className="font-medium text-slate-900">Personal Information</h4>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label>First Name *</Label>
+                  <Input
+                    value={studentForm.first_name}
+                    onChange={(e) => setStudentForm({ ...studentForm, first_name: e.target.value })}
+                    placeholder="First name"
+                    data-testid="student-first-name"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label>Last Name *</Label>
+                  <Input
+                    value={studentForm.last_name}
+                    onChange={(e) => setStudentForm({ ...studentForm, last_name: e.target.value })}
+                    placeholder="Last name"
+                    data-testid="student-last-name"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <Label>Sex</Label>
+                  <Select value={studentForm.sex} onValueChange={(v) => setStudentForm({ ...studentForm, sex: v })}>
+                    <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">Male</SelectItem>
+                      <SelectItem value="female">Female</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label>Date of Birth</Label>
+                  <Input
+                    type="date"
+                    value={studentForm.date_of_birth}
+                    onChange={(e) => setStudentForm({ ...studentForm, date_of_birth: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label>Grade/Class</Label>
+                  <Input
+                    value={studentForm.grade}
+                    onChange={(e) => setStudentForm({ ...studentForm, grade: e.target.value })}
+                    placeholder="e.g., Grade 3"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Parent/Guardian Info */}
+            <div className="space-y-3 pt-3 border-t">
+              <h4 className="font-medium text-slate-900">Parent/Guardian Information</h4>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label>Full Name</Label>
+                  <Input
+                    value={studentForm.guardian_name}
+                    onChange={(e) => setStudentForm({ ...studentForm, guardian_name: e.target.value })}
+                    placeholder="Parent/Guardian name"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label>Relationship</Label>
+                  <Select value={studentForm.guardian_relationship} onValueChange={(v) => setStudentForm({ ...studentForm, guardian_relationship: v })}>
+                    <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Mother">Mother</SelectItem>
+                      <SelectItem value="Father">Father</SelectItem>
+                      <SelectItem value="Guardian">Guardian</SelectItem>
+                      <SelectItem value="Grandparent">Grandparent</SelectItem>
+                      <SelectItem value="Other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label>Primary Phone</Label>
+                  <Input
+                    value={studentForm.guardian_primary_phone}
+                    onChange={(e) => setStudentForm({ ...studentForm, guardian_primary_phone: e.target.value })}
+                    placeholder="+268 7XXX XXXX"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label>Secondary Phone</Label>
+                  <Input
+                    value={studentForm.guardian_secondary_phone}
+                    onChange={(e) => setStudentForm({ ...studentForm, guardian_secondary_phone: e.target.value })}
+                    placeholder="Optional"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label>Email</Label>
+                <Input
+                  type="email"
+                  value={studentForm.guardian_email}
+                  onChange={(e) => setStudentForm({ ...studentForm, guardian_email: e.target.value })}
+                  placeholder="parent@email.com"
+                />
+              </div>
+            </div>
+
+            {/* Program Info */}
+            <div className="space-y-3 pt-3 border-t">
+              <h4 className="font-medium text-slate-900">Program Assignment</h4>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label>Program *</Label>
+                  <Select value={studentForm.program_id} onValueChange={(v) => setStudentForm({ ...studentForm, program_id: v })}>
+                    <SelectTrigger><SelectValue placeholder="Select program" /></SelectTrigger>
+                    <SelectContent>
+                      {programs.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label>Location *</Label>
+                  <Select value={studentForm.location_id} onValueChange={(v) => setStudentForm({ ...studentForm, location_id: v })}>
+                    <SelectTrigger><SelectValue placeholder="Select location" /></SelectTrigger>
+                    <SelectContent>
+                      {locations.map((l) => (
+                        <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label>Assigned Coach</Label>
+                  <Select value={studentForm.assigned_coach_id} onValueChange={(v) => setStudentForm({ ...studentForm, assigned_coach_id: v })}>
+                    <SelectTrigger><SelectValue placeholder="Select coach" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">No coach assigned</SelectItem>
+                      {coaches.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label>Skill Level</Label>
+                  <Select value={studentForm.skill_level} onValueChange={(v) => setStudentForm({ ...studentForm, skill_level: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Beginner">Beginner</SelectItem>
+                      <SelectItem value="Intermediate">Intermediate</SelectItem>
+                      <SelectItem value="Advanced">Advanced</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setStudentDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={submitting} data-testid="submit-student-btn">
+                {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                {selectedStudentForEdit ? 'Update' : 'Add Student'}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </div>
