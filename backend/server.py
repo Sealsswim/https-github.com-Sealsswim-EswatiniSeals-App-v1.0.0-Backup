@@ -2352,16 +2352,16 @@ async def seed_database():
             "created_at": now
         })
     
-    # Create students
+    # Create students with new comprehensive model
     students_data = [
-        {"name": "Thabo Maseko", "age": 8, "guardian_name": "John Maseko", "guardian_phone": "+268 7644 4444"},
-        {"name": "Nomcebo Dube", "age": 10, "guardian_name": "Mary Dube", "guardian_phone": "+268 7655 5555"},
-        {"name": "Sipho Zwane", "age": 12, "guardian_name": "Peter Zwane", "guardian_phone": "+268 7666 6666"},
-        {"name": "Lindiwe Mamba", "age": 7, "guardian_name": "Jane Mamba", "guardian_phone": "+268 7677 7777"},
-        {"name": "Bongani Vilakazi", "age": 14, "guardian_name": "David Vilakazi", "guardian_phone": "+268 7688 8888"},
-        {"name": "Thembi Nxumalo", "age": 9, "guardian_name": "Susan Nxumalo", "guardian_phone": "+268 7699 9999"},
-        {"name": "Mandla Shabalala", "age": 11, "guardian_name": "Robert Shabalala", "guardian_phone": "+268 7600 0001"},
-        {"name": "Zanele Khumalo", "age": 6, "guardian_name": "Patricia Khumalo", "guardian_phone": "+268 7600 0002"}
+        {"first_name": "Thabo", "last_name": "Maseko", "sex": "male", "date_of_birth": "2017-03-15", "grade": "Grade 2", "guardian_name": "John Maseko", "guardian_relationship": "Father", "guardian_primary_phone": "+268 7644 4444"},
+        {"first_name": "Nomcebo", "last_name": "Dube", "sex": "female", "date_of_birth": "2015-07-22", "grade": "Grade 4", "guardian_name": "Mary Dube", "guardian_relationship": "Mother", "guardian_primary_phone": "+268 7655 5555"},
+        {"first_name": "Sipho", "last_name": "Zwane", "sex": "male", "date_of_birth": "2013-11-10", "grade": "Grade 6", "guardian_name": "Peter Zwane", "guardian_relationship": "Father", "guardian_primary_phone": "+268 7666 6666"},
+        {"first_name": "Lindiwe", "last_name": "Mamba", "sex": "female", "date_of_birth": "2018-02-28", "grade": "Grade 1", "guardian_name": "Jane Mamba", "guardian_relationship": "Mother", "guardian_primary_phone": "+268 7677 7777"},
+        {"first_name": "Bongani", "last_name": "Vilakazi", "sex": "male", "date_of_birth": "2011-09-05", "grade": "Grade 8", "guardian_name": "David Vilakazi", "guardian_relationship": "Father", "guardian_primary_phone": "+268 7688 8888"},
+        {"first_name": "Thembi", "last_name": "Nxumalo", "sex": "female", "date_of_birth": "2016-05-18", "grade": "Grade 3", "guardian_name": "Susan Nxumalo", "guardian_relationship": "Mother", "guardian_primary_phone": "+268 7699 9999"},
+        {"first_name": "Mandla", "last_name": "Shabalala", "sex": "male", "date_of_birth": "2014-08-12", "grade": "Grade 5", "guardian_name": "Robert Shabalala", "guardian_relationship": "Father", "guardian_primary_phone": "+268 7600 0001"},
+        {"first_name": "Zanele", "last_name": "Khumalo", "sex": "female", "date_of_birth": "2019-01-08", "grade": "Preschool", "guardian_name": "Patricia Khumalo", "guardian_relationship": "Mother", "guardian_primary_phone": "+268 7600 0002"}
     ]
     
     for i, s in enumerate(students_data):
@@ -2369,17 +2369,27 @@ async def seed_database():
         program_id = program_ids[i % len(program_ids)]
         location_id = location_ids[i % len(location_ids)]
         coach_id = coach_ids[i % len(coach_ids)]
+        school_id = school_ids[i % len(school_ids)]
         
         enrollment_date = (datetime.now(timezone.utc) - timedelta(days=30 + i * 7)).strftime("%Y-%m-%d")
+        name = f"{s['first_name']} {s['last_name']}"
+        
+        # Calculate age from date_of_birth
+        dob = datetime.strptime(s["date_of_birth"], "%Y-%m-%d")
+        age = datetime.now().year - dob.year - ((datetime.now().month, datetime.now().day) < (dob.month, dob.day))
         
         await db.students.insert_one({
             "id": student_id,
             **s,
-            "email": None,
-            "phone": None,
+            "name": name,  # Combined name for backward compatibility
+            "age": age,
             "photo_url": "https://images.unsplash.com/photo-1560090963-4fde545b73de?w=200",
             "program_id": program_id,
             "location_id": location_id,
+            "school_id": school_id,
+            "assigned_coach_id": coach_id,
+            "skill_level": "Beginner",
+            "lesson_package": None,
             "status": "active",
             "enrollment_date": enrollment_date,
             "created_at": now
