@@ -714,7 +714,10 @@ const SchoolDetail = () => {
                 </div>
                 <div className="space-y-1">
                   <Label>Relationship</Label>
-                  <Select value={studentForm.guardian_relationship} onValueChange={(v) => setStudentForm({ ...studentForm, guardian_relationship: v })}>
+                  <Select 
+                    value={studentForm.guardian_relationship || undefined} 
+                    onValueChange={(v) => setStudentForm({ ...studentForm, guardian_relationship: v })}
+                  >
                     <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Mother">Mother</SelectItem>
