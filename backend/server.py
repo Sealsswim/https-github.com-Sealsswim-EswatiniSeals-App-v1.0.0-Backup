@@ -60,13 +60,33 @@ logger = logging.getLogger(__name__)
 
 # ==================== MODELS ====================
 
+# Role definitions
+ROLES = {
+    "admin": {"level": 100, "description": "Full access - Owner/Admin"},
+    "manager": {"level": 80, "description": "Manage students, coaches, programs"},
+    "coach": {"level": 50, "description": "View assigned students, mark lessons"},
+    "parent": {"level": 20, "description": "View child progress only"},
+    "student": {"level": 10, "description": "View own progress only"},
+}
+
 class UserBase(BaseModel):
     email: str
     name: str
-    role: str = "viewer"  # admin, coach, viewer
+    role: str = "student"  # admin, manager, coach, parent, student
+    phone: Optional[str] = None
 
 class UserCreate(UserBase):
     password: str
+
+class UserRegister(BaseModel):
+    """Self-registration model"""
+    email: str
+    name: str
+    password: str
+    phone: Optional[str] = None
+    role: str = "parent"  # Default to parent for self-registration
+    student_name: Optional[str] = None  # If registering as parent
+    student_age: Optional[int] = None
 
 class UserLogin(BaseModel):
     email: str
@@ -78,16 +98,89 @@ class UserResponse(BaseModel):
     email: str
     name: str
     role: str
+    phone: Optional[str] = None
+    status: str = "active"
+    school_id: Optional[str] = None
+    assigned_students: List[str] = []
+    assigned_coach_id: Optional[str] = None
     created_at: str
+
+class UserUpdate(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    role: Optional[str] = None
+    status: Optional[str] = None
+    school_id: Optional[str] = None
+    assigned_students: Optional[List[str]] = None
+    assigned_coach_id: Optional[str] = None
+
+class PasswordReset(BaseModel):
+    new_password: str
 
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
 
+# School Models
+class SchoolBase(BaseModel):
+    name: str
+    address: Optional[str] = None
+    principal_name: Optional[str] = None
+    principal_contact: Optional[str] = None
+
+class SchoolCreate(SchoolBase):
+    pass
+
+class SchoolUpdate(BaseModel):
+    name: Optional[str] = None
+    address: Optional[str] = None
+    principal_name: Optional[str] = None
+    principal_contact: Optional[str] = None
+
+class SchoolResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    name: str
+    address: Optional[str] = None
+    principal_name: Optional[str] = None
+    principal_contact: Optional[str] = None
+    student_count: int = 0
+    teacher_count: int = 0
+    created_at: str
+
+# Teacher Models
+class TeacherBase(BaseModel):
+    name: str
+    contact: Optional[str] = None
+    classes: List[str] = []
+    school_id: str
+
+class TeacherCreate(TeacherBase):
+    pass
+
+class TeacherUpdate(BaseModel):
+    name: Optional[str] = None
+    contact: Optional[str] = None
+    classes: Optional[List[str]] = None
+    school_id: Optional[str] = None
+
+class TeacherResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    name: str
+    contact: Optional[str] = None
+    classes: List[str] = []
+    school_id: str
+    school_name: Optional[str] = None
+    created_at: str
+
 class StudentBase(BaseModel):
     name: str
     age: int
+    sex: Optional[str] = None  # male, female
+    grade: Optional[str] = None
     email: Optional[str] = None
     phone: Optional[str] = None
     guardian_name: Optional[str] = None
@@ -95,6 +188,9 @@ class StudentBase(BaseModel):
     photo_url: Optional[str] = None
     program_id: str
     location_id: str
+    school_id: Optional[str] = None
+    assigned_coach_id: Optional[str] = None
+    user_id: Optional[str] = None  # Link to parent/student user account
     status: str = "active"
     enrollment_date: Optional[str] = None
 
