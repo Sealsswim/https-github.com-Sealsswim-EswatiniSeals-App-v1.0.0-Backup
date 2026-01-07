@@ -758,7 +758,10 @@ const SchoolDetail = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <Label>Program *</Label>
-                  <Select value={studentForm.program_id} onValueChange={(v) => setStudentForm({ ...studentForm, program_id: v })}>
+                  <Select 
+                    value={studentForm.program_id || undefined} 
+                    onValueChange={(v) => setStudentForm({ ...studentForm, program_id: v })}
+                  >
                     <SelectTrigger><SelectValue placeholder="Select program" /></SelectTrigger>
                     <SelectContent>
                       {programs.map((p) => (
@@ -769,7 +772,10 @@ const SchoolDetail = () => {
                 </div>
                 <div className="space-y-1">
                   <Label>Location *</Label>
-                  <Select value={studentForm.location_id} onValueChange={(v) => setStudentForm({ ...studentForm, location_id: v })}>
+                  <Select 
+                    value={studentForm.location_id || undefined} 
+                    onValueChange={(v) => setStudentForm({ ...studentForm, location_id: v })}
+                  >
                     <SelectTrigger><SelectValue placeholder="Select location" /></SelectTrigger>
                     <SelectContent>
                       {locations.map((l) => (
@@ -797,8 +803,11 @@ const SchoolDetail = () => {
                 </div>
                 <div className="space-y-1">
                   <Label>Skill Level</Label>
-                  <Select value={studentForm.skill_level} onValueChange={(v) => setStudentForm({ ...studentForm, skill_level: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                  <Select 
+                    value={studentForm.skill_level || "Beginner"} 
+                    onValueChange={(v) => setStudentForm({ ...studentForm, skill_level: v })}
+                  >
+                    <SelectTrigger><SelectValue placeholder="Select level" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Beginner">Beginner</SelectItem>
                       <SelectItem value="Intermediate">Intermediate</SelectItem>
