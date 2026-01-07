@@ -56,6 +56,7 @@ const SchoolDetail = () => {
   const [school, setSchool] = useState(null);
   const [coaches, setCoaches] = useState([]);
   const [programs, setPrograms] = useState([]);
+  const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('students');
   
@@ -69,6 +70,26 @@ const SchoolDetail = () => {
   });
   const [submitting, setSubmitting] = useState(false);
 
+  // Student dialog (Add/Edit)
+  const [studentDialogOpen, setStudentDialogOpen] = useState(false);
+  const [selectedStudentForEdit, setSelectedStudentForEdit] = useState(null);
+  const [studentForm, setStudentForm] = useState({
+    first_name: '',
+    last_name: '',
+    sex: '',
+    date_of_birth: '',
+    grade: '',
+    guardian_name: '',
+    guardian_relationship: '',
+    guardian_primary_phone: '',
+    guardian_secondary_phone: '',
+    guardian_email: '',
+    program_id: '',
+    location_id: '',
+    assigned_coach_id: '',
+    skill_level: 'Beginner',
+  });
+
   // Student detail modal
   const [studentModalOpen, setStudentModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -79,19 +100,114 @@ const SchoolDetail = () => {
 
   const loadData = async () => {
     try {
-      const [schoolRes, coachesRes, programsRes] = await Promise.all([
+      const [schoolRes, coachesRes, programsRes, locationsRes] = await Promise.all([
         schoolsAPI.getById(id),
         coachesAPI.getAll({}),
         programsAPI.getAll(),
+        locationsAPI.getAll({}),
       ]);
       setSchool(schoolRes.data);
       setCoaches(coachesRes.data);
       setPrograms(programsRes.data);
+      setLocations(locationsRes.data);
     } catch (error) {
       toast.error('Failed to load school data');
       navigate('/schools');
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Student CRUD handlers
+  const resetStudentForm = () => {
+    setStudentForm({
+      first_name: '',
+      last_name: '',
+      sex: '',
+      date_of_birth: '',
+      grade: '',
+      guardian_name: '',
+      guardian_relationship: '',
+      guardian_primary_phone: '',
+      guardian_secondary_phone: '',
+      guardian_email: '',
+      program_id: programs[0]?.id || '',
+      location_id: locations[0]?.id || '',
+      assigned_coach_id: '',
+      skill_level: 'Beginner',
+    });
+    setSelectedStudentForEdit(null);
+  };
+
+  const openAddStudentDialog = () => {
+    resetStudentForm();
+    setStudentDialogOpen(true);
+  };
+
+  const openEditStudentDialog = (student) => {
+    setSelectedStudentForEdit(student);
+    setStudentForm({
+      first_name: student.first_name || student.name?.split(' ')[0] || '',
+      last_name: student.last_name || student.name?.split(' ').slice(1).join(' ') || '',
+      sex: student.sex || '',
+      date_of_birth: student.date_of_birth || '',
+      grade: student.grade || '',
+      guardian_name: student.guardian_name || '',
+      guardian_relationship: student.guardian_relationship || '',
+      guardian_primary_phone: student.guardian_primary_phone || student.guardian_phone || '',
+      guardian_secondary_phone: student.guardian_secondary_phone || '',
+      guardian_email: student.guardian_email || '',
+      program_id: student.program_id || '',
+      location_id: student.location_id || '',
+      assigned_coach_id: student.assigned_coach_id || '',
+      skill_level: student.skill_level || 'Beginner',
+    });
+    setStudentDialogOpen(true);
+  };
+
+  const handleStudentSubmit = async (e) => {
+    e.preventDefault();
+    if (!studentForm.first_name || !studentForm.last_name) {
+      toast.error('First name and last name are required');
+      return;
+    }
+    if (!studentForm.program_id || !studentForm.location_id) {
+      toast.error('Program and location are required');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const data = {
+        ...studentForm,
+        school_id: id,
+      };
+
+      if (selectedStudentForEdit) {
+        await studentsAPI.update(selectedStudentForEdit.id, data);
+        toast.success('Student updated');
+      } else {
+        await studentsAPI.create(data);
+        toast.success('Student added to school');
+      }
+      setStudentDialogOpen(false);
+      resetStudentForm();
+      loadData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to save student');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDeleteStudent = async (studentId) => {
+    if (!window.confirm('Are you sure you want to remove this student?')) return;
+    try {
+      await studentsAPI.delete(studentId);
+      toast.success('Student removed');
+      loadData();
+    } catch (error) {
+      toast.error('Failed to delete student');
     }
   };
 
