@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -20,14 +20,19 @@ const Login = () => {
   const [settings, setSettings] = useState(null);
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  
+  // Get redirect URL from query params
+  const redirectUrl = searchParams.get('redirect');
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/dashboard');
+      // If there's a redirect URL, go there; otherwise go to dashboard
+      navigate(redirectUrl || '/dashboard');
     }
     // Load settings for logo
     loadSettings();
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigate, redirectUrl]);
 
   const loadSettings = async () => {
     try {
@@ -55,7 +60,8 @@ const Login = () => {
     try {
       await login(email, password);
       toast.success('Welcome back!');
-      navigate('/dashboard');
+      // Navigate to redirect URL or dashboard
+      navigate(redirectUrl || '/dashboard');
     } catch (error) {
       const message = error.response?.data?.detail || 'Login failed. Please check your credentials.';
       toast.error(message);
