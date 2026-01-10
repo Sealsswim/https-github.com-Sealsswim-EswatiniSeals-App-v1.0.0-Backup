@@ -699,7 +699,7 @@ const LandingPage = () => {
                           <Star key={i} className="w-5 h-5 text-amber-400 fill-amber-400" />
                         ))}
                       </div>
-                      <p className="text-lg text-slate-700 mb-6 italic">"{testimonial.text}"</p>
+                      <p className="text-lg text-slate-700 mb-6 italic">&ldquo;{testimonial.text}&rdquo;</p>
                       <div className="flex items-center justify-center gap-4">
                         <img 
                           src={testimonial.image} 
