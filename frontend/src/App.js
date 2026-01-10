@@ -24,6 +24,7 @@ import Manual from './pages/Manual';
 import Schools from './pages/Schools';
 import SchoolDetail from './pages/SchoolDetail';
 import UserManagement from './pages/UserManagement';
+import ProgramEnrollment from './pages/ProgramEnrollment';
 
 import '@fontsource/outfit/300.css';
 import '@fontsource/outfit/400.css';
