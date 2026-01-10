@@ -203,4 +203,25 @@ export const parentAPI = {
 // Seed data
 export const seedData = () => api.post('/seed-data');
 
+// Landing Page Config APIs (Public + Admin)
+export const landingAPI = {
+  getConfig: () => api.get('/landing/config'),
+  updateConfig: (data) => api.put('/landing/config', data),
+  updateProgram: (programId, data) => api.put(`/landing/programs/${programId}`, data),
+  updateLocation: (locationId, data) => api.put(`/landing/locations/${locationId}`, data),
+  addTestimonial: (data) => api.post('/landing/testimonials', data),
+  updateTestimonial: (testimonialId, data) => api.put(`/landing/testimonials/${testimonialId}`, data),
+  deleteTestimonial: (testimonialId) => api.delete(`/landing/testimonials/${testimonialId}`),
+  updateFeature: (featureId, data) => api.put(`/landing/features/${featureId}`, data),
+};
+
+// Enrollment APIs
+export const enrollmentAPI = {
+  create: (data) => api.post('/enrollments', data),
+  getAll: (params) => api.get('/enrollments', { params }),
+  getById: (id) => api.get(`/enrollments/${id}`),
+  approve: (id) => api.post(`/enrollments/${id}/approve`),
+  reject: (id, reason) => api.post(`/enrollments/${id}/reject`, null, { params: { reason } }),
+};
+
 export default api;
