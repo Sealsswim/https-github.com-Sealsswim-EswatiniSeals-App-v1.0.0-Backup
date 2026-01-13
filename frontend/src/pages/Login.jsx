@@ -23,7 +23,8 @@ const Login = () => {
   const [searchParams] = useSearchParams();
   
   // Get redirect URL from query params
-  const redirectUrl = searchParams.get('redirect');
+  const redirectParam = searchParams.get('redirect');
+  const redirectUrl = redirectParam ? decodeURIComponent(redirectParam) : null;
 
   useEffect(() => {
     if (isAuthenticated) {
