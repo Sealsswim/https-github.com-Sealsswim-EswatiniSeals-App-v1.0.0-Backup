@@ -40,7 +40,7 @@ import '@fontsource/manrope/700.css';
 import './App.css';
 
 // Protected Route Component
-const ProtectedRoute = ({ children, adminOnly = false }) => {
+const ProtectedRoute = ({ children, adminOnly = false, noLayout = false }) => {
   const { isAuthenticated, loading, user } = useAuth();
   
   if (loading) {
@@ -57,6 +57,11 @@ const ProtectedRoute = ({ children, adminOnly = false }) => {
 
   if (adminOnly && user?.role !== 'admin') {
     return <Navigate to="/dashboard" replace />;
+  }
+  
+  // Skip layout wrapper for enrollment flow
+  if (noLayout) {
+    return children;
   }
   
   return <Layout>{children}</Layout>;
