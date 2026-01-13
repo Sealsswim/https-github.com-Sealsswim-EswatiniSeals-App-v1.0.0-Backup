@@ -61,7 +61,9 @@ const Login = () => {
       await login(email, password);
       toast.success('Welcome back!');
       // Navigate to redirect URL or dashboard
-      navigate(redirectUrl || '/dashboard');
+      const targetUrl = redirectUrl || '/dashboard';
+      console.log('[Login] Navigating to:', targetUrl, 'redirectUrl:', redirectUrl);
+      navigate(targetUrl);
     } catch (error) {
       const message = error.response?.data?.detail || 'Login failed. Please check your credentials.';
       toast.error(message);
