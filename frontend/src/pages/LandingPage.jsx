@@ -329,13 +329,17 @@ const LandingPage = () => {
 
             {/* CTA Buttons */}
             <div className="hidden md:flex items-center gap-3">
-              {isAuthenticated ? (
+              {isAuthenticated && !LIVE_APP_URL ? (
                 <Button onClick={() => navigate('/dashboard')} className="bg-primary hover:bg-primary-600">
                   Dashboard
                 </Button>
               ) : (
                 <>
-                  <Button variant="outline" onClick={() => navigate('/login')} className="border-primary text-primary hover:bg-primary hover:text-white">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => LIVE_APP_URL ? window.open(`${LIVE_APP_URL}/login`, '_blank') : navigate('/login')} 
+                    className="border-primary text-primary hover:bg-primary hover:text-white"
+                  >
                     Sign In
                   </Button>
                   <Button onClick={() => openWhatsApp()} className="bg-green-500 hover:bg-green-600 text-white">
