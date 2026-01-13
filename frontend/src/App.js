@@ -96,8 +96,8 @@ function AppRoutes() {
       <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
       
-      {/* Program Enrollment (requires auth) */}
-      <Route path="/enroll/:programId" element={<ProtectedRoute><ProgramEnrollment /></ProtectedRoute>} />
+      {/* Program Enrollment (requires auth, no layout) */}
+      <Route path="/enroll/:programId" element={<ProtectedRoute noLayout><ProgramEnrollment /></ProtectedRoute>} />
       
       {/* Protected Routes */}
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
