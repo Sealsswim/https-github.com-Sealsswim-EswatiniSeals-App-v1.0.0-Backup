@@ -26,13 +26,9 @@ const Login = () => {
   const redirectUrl = searchParams.get('redirect');
 
   useEffect(() => {
-    if (isAuthenticated) {
-      // If there's a redirect URL, go there; otherwise go to dashboard
-      navigate(redirectUrl || '/dashboard');
-    }
     // Load settings for logo
     loadSettings();
-  }, [isAuthenticated, navigate, redirectUrl]);
+  }, []);
 
   const loadSettings = async () => {
     try {
