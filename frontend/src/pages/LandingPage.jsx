@@ -164,13 +164,22 @@ const LandingPage = () => {
     window.open(`https://wa.me/${phone.startsWith('+') ? phone.substring(1) : phone.startsWith('268') ? phone : '268' + phone}?text=${encodeURIComponent(message)}`, '_blank');
   };
 
+  // Production app URL for enrollment deep-links
+  const LIVE_APP_URL = process.env.REACT_APP_LIVE_APP_URL || '';
+  
   const handleEnroll = (programId, locationId = null) => {
-    if (isAuthenticated) {
-      // Go directly to enrollment with program context
-      navigate(`/enroll/${programId}${locationId ? `?location=${locationId}` : ''}`);
+    const enrollPath = `/enroll/${programId}${locationId ? `?location=${locationId}` : ''}`;
+    const loginPath = `/login?redirect=${encodeURIComponent(enrollPath)}`;
+    
+    if (LIVE_APP_URL) {
+      // Standalone landing page - link to live app
+      window.open(`${LIVE_APP_URL}${loginPath}`, '_blank');
+    } else if (isAuthenticated) {
+      // Integrated mode - go directly to enrollment
+      navigate(enrollPath);
     } else {
-      // Redirect to login with return URL
-      navigate(`/login?redirect=/enroll/${programId}${locationId ? `&location=${locationId}` : ''}`);
+      // Integrated mode - redirect to login
+      navigate(loginPath);
     }
   };
 
