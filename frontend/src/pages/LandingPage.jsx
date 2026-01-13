@@ -390,7 +390,7 @@ const LandingPage = () => {
             </Badge>
             
             <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-              {config?.hero?.tagline || 'Drowning Prevention &'}<br />
+              Drowning Prevention &<br />
               <span className="text-secondary">Water Safety</span>
             </h1>
             
