@@ -1,29 +1,96 @@
 {
   "version": "1.1.0",
-  "release": "Development",
-  "status": "IN_PROGRESS",
-  "phase": "Phase 1 - Roles & Schools",
-  "base_version": "1.0.0",
-  "features_v1.1": {
-    "phase1": {
-      "status": "in_progress",
-      "features": [
-        "Role-based permissions (Admin, Manager, Coach, Parent, Student)",
-        "Self-registration with admin approval",
-        "Schools module with 15 pre-populated schools",
-        "School detail pages with tabs",
-        "Teacher management",
-        "User management (approve, reject, reset password)"
-      ]
+  "release": "v1.1 - Landing Page + Enrollment Flow",
+  "status": "LOCKED",
+  "locked_at": "2026-01-13T20:55:00Z",
+  "previous_version": "1.0.0",
+  "features": {
+    "landing_page": {
+      "status": "complete",
+      "editable_sections": [
+        "programs",
+        "locations", 
+        "testimonials",
+        "features",
+        "contact",
+        "hero_stats"
+      ],
+      "admin_edit_mode": true
     },
-    "phase2": {
-      "status": "planned",
-      "features": [
-        "Landing page with programs",
-        "Video and flyer uploads",
-        "Social media integration",
-        "Feedback system"
-      ]
+    "enrollment_flow": {
+      "status": "complete",
+      "deep_links": true,
+      "program_context_preserved": true,
+      "redirect_after_login": true
+    },
+    "api_endpoints": {
+      "landing_config": "GET/PUT /api/landing/config",
+      "programs": "PUT /api/landing/programs/{id}",
+      "locations": "PUT /api/landing/locations/{id}",
+      "testimonials": "POST/PUT/DELETE /api/landing/testimonials",
+      "features": "PUT /api/landing/features/{id}",
+      "enrollments": "POST/GET /api/enrollments"
     }
-  }
+  },
+  "deployment": {
+    "preview_url": "https://seals-backup-app.preview.emergentagent.com",
+    "landing_page_path": "/",
+    "dashboard_path": "/dashboard",
+    "live_app_url_env": "REACT_APP_LIVE_APP_URL"
+  },
+  "programs": {
+    "holiday": {
+      "name": "Holiday Program",
+      "fee": "E845",
+      "duration": "4 weeks",
+      "schedule": "9:00am – 11:00am"
+    },
+    "saturday": {
+      "name": "Saturday Program", 
+      "fee": "E580",
+      "duration": "4 weeks",
+      "schedule": "9:00am – 10:00am"
+    },
+    "adult": {
+      "name": "Adult Learn-to-Swim",
+      "fee": "E650",
+      "duration": "10 sessions",
+      "schedule": "7:30am – 8:30am (Flexible)"
+    }
+  },
+  "locations": {
+    "mbabane": {
+      "name": "Mbabane Pool",
+      "address": "Sidwashini Private Pool",
+      "phone": "7681 7515"
+    },
+    "manzini": {
+      "name": "Manzini Pool",
+      "address": "Manzini Club",
+      "schedule": "Mon–Sat, 9am–5pm"
+    },
+    "ezulwini": {
+      "name": "Ezulwini Pool",
+      "address": "Cuddle Puddle Hotsprings",
+      "schedule": "Mon–Sun, 7am–5pm"
+    },
+    "nhlangano": {
+      "name": "Nhlangano Pool",
+      "address": "Shingili Plass",
+      "schedule": "Saturdays, 8am–2pm"
+    }
+  },
+  "credentials": {
+    "admin": "admin@eswatiniseals.com / admin123",
+    "parent": "parent@eswatiniseals.com / parent123"
+  },
+  "files_modified": [
+    "/app/frontend/src/pages/LandingPage.jsx",
+    "/app/frontend/src/pages/ProgramEnrollment.jsx",
+    "/app/frontend/src/pages/Login.jsx",
+    "/app/frontend/src/App.js",
+    "/app/frontend/src/lib/api.js",
+    "/app/frontend/.env",
+    "/app/backend/server.py"
+  ]
 }
