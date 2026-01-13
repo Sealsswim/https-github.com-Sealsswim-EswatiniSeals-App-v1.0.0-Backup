@@ -654,17 +654,30 @@ const LandingPage = () => {
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button 
                   size="lg" 
-                  onClick={() => navigate(isAuthenticated ? '/dashboard' : '/login')}
+                  onClick={() => {
+                    const targetUrl = isAuthenticated && !LIVE_APP_URL ? '/dashboard' : '/login';
+                    if (LIVE_APP_URL) {
+                      window.open(`${LIVE_APP_URL}${targetUrl}`, '_blank');
+                    } else {
+                      navigate(targetUrl);
+                    }
+                  }}
                   className="bg-white text-primary hover:bg-white/90"
                 >
-                  {isAuthenticated ? 'Go to Dashboard' : 'Access App'}
+                  {isAuthenticated && !LIVE_APP_URL ? 'Go to Dashboard' : 'Access App'}
                   <ExternalLink className="w-4 h-4 ml-2" />
                 </Button>
-                {!isAuthenticated && (
+                {(!isAuthenticated || LIVE_APP_URL) && (
                   <Button 
                     size="lg" 
                     variant="outline"
-                    onClick={() => navigate('/register')}
+                    onClick={() => {
+                      if (LIVE_APP_URL) {
+                        window.open(`${LIVE_APP_URL}/register`, '_blank');
+                      } else {
+                        navigate('/register');
+                      }
+                    }}
                     className="border-white text-white hover:bg-white/20"
                   >
                     Register as Parent
