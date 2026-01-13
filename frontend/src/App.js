@@ -42,6 +42,7 @@ import './App.css';
 // Protected Route Component
 const ProtectedRoute = ({ children, adminOnly = false, noLayout = false }) => {
   const { isAuthenticated, loading, user } = useAuth();
+  const location = window.location;
   
   if (loading) {
     return (
@@ -52,7 +53,9 @@ const ProtectedRoute = ({ children, adminOnly = false, noLayout = false }) => {
   }
   
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    // Preserve the current path as redirect URL
+    const currentPath = location.pathname + location.search;
+    return <Navigate to={`/login?redirect=${encodeURIComponent(currentPath)}`} replace />;
   }
 
   if (adminOnly && user?.role !== 'admin') {
