@@ -52,18 +52,20 @@ const Login = () => {
       return;
     }
 
+    // Store redirect URL before login (in case URL changes during process)
+    const targetUrl = redirectUrl || '/dashboard';
+    
     setLoading(true);
     try {
       await login(email, password);
       toast.success('Welcome back!');
-      // Navigate to redirect URL or dashboard
-      const targetUrl = redirectUrl || '/dashboard';
-      console.log('[Login] Navigating to:', targetUrl, 'redirectUrl:', redirectUrl);
-      navigate(targetUrl);
+      // Navigate to stored redirect URL
+      console.log('[Login] Navigating to:', targetUrl);
+      // Use window.location for a hard redirect to prevent React Router race conditions
+      window.location.href = targetUrl;
     } catch (error) {
       const message = error.response?.data?.detail || 'Login failed. Please check your credentials.';
       toast.error(message);
-    } finally {
       setLoading(false);
     }
   };
