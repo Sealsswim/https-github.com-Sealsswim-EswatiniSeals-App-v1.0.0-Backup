@@ -67,9 +67,11 @@ const ProtectedRoute = ({ children, adminOnly = false, noLayout = false }) => {
   return <Layout>{children}</Layout>;
 };
 
-// Public Route Component (redirects to dashboard if logged in)
+// Public Route Component (redirects to dashboard if logged in, but respects redirect params)
 const PublicRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
+  const searchParams = new URLSearchParams(window.location.search);
+  const redirectUrl = searchParams.get('redirect');
   
   if (loading) {
     return (
@@ -80,7 +82,8 @@ const PublicRoute = ({ children }) => {
   }
   
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    // Respect redirect URL if present, otherwise go to dashboard
+    return <Navigate to={redirectUrl || '/dashboard'} replace />;
   }
   
   return children;
