@@ -105,6 +105,7 @@ const LandingPage = () => {
   const [editingTestimonial, setEditingTestimonial] = useState(null);
   const [editingFeature, setEditingFeature] = useState(null);
   const [editingContact, setEditingContact] = useState(false);
+  const [editingHero, setEditingHero] = useState(false);
   const [addingTestimonial, setAddingTestimonial] = useState(false);
   
   // Contact form
