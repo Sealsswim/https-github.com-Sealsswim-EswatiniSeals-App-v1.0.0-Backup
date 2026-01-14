@@ -1080,11 +1080,15 @@ const LandingPage = () => {
             <div className="col-span-1 md:col-span-2">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-                  <Waves className="w-6 h-6 text-white" />
+                  {config?.logo_url ? (
+                    <img src={config.logo_url} alt="Logo" className="w-6 h-6 object-contain" />
+                  ) : (
+                    <Waves className="w-6 h-6 text-white" />
+                  )}
                 </div>
                 <div>
-                  <h4 className="font-heading font-bold text-lg">Eswatini Seals</h4>
-                  <p className="text-xs text-slate-400">Swim Academy</p>
+                  <h4 className="font-heading font-bold text-lg">{config?.hero?.academy_name || 'Eswatini Seals'}</h4>
+                  <p className="text-xs text-slate-400">{config?.hero?.academy_subtitle || 'Swim Academy'}</p>
                 </div>
               </div>
               <p className="text-slate-400 text-sm max-w-md">
