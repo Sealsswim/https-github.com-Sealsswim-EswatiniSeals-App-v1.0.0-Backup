@@ -2498,6 +2498,93 @@ async def upload_photo(
     
     return {"photo_url": photo_url, "filename": filename}
 
+@api_router.post("/landing/upload")
+async def upload_landing_image(
+    file: UploadFile = File(...),
+    image_type: str = Form(...),  # hero_banner, logo, program, feature, testimonial, location
+    item_id: str = Form(default=""),  # For program/feature/testimonial/location
+    current_user: dict = Depends(require_admin)
+):
+    """Upload an image for landing page sections"""
+    # Validate file type
+    allowed_types = ["image/jpeg", "image/png", "image/webp", "image/gif"]
+    if file.content_type not in allowed_types:
+        raise HTTPException(status_code=400, detail="Invalid file type. Allowed: JPEG, PNG, WebP, GIF")
+    
+    # Generate unique filename
+    ext = file.filename.split(".")[-1] if "." in file.filename else "jpg"
+    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+    filename = f"landing_{image_type}_{item_id}_{timestamp}_{uuid.uuid4().hex[:6]}.{ext}"
+    file_path = UPLOAD_DIR / filename
+    
+    # Save file
+    try:
+        async with aiofiles.open(file_path, 'wb') as out_file:
+            content = await file.read()
+            await out_file.write(content)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to save file: {str(e)}")
+    
+    image_url = f"/api/uploads/{filename}"
+    
+    # Update landing config based on image type
+    config = await db.landing_config.find_one({})
+    if config:
+        if image_type == "hero_banner":
+            await db.landing_config.update_one(
+                {"id": config["id"]},
+                {"$set": {"hero.banner_image": image_url, "updated_at": datetime.now(timezone.utc).isoformat()}}
+            )
+        elif image_type == "logo":
+            await db.landing_config.update_one(
+                {"id": config["id"]},
+                {"$set": {"logo_url": image_url, "hero.logo_url": image_url, "updated_at": datetime.now(timezone.utc).isoformat()}}
+            )
+        elif image_type == "program" and item_id:
+            programs = config.get("programs", [])
+            for i, p in enumerate(programs):
+                if p["id"] == item_id:
+                    programs[i]["image_url"] = image_url
+                    break
+            await db.landing_config.update_one(
+                {"id": config["id"]},
+                {"$set": {"programs": programs, "updated_at": datetime.now(timezone.utc).isoformat()}}
+            )
+        elif image_type == "feature" and item_id:
+            features = config.get("features", [])
+            for i, f in enumerate(features):
+                if f["id"] == item_id:
+                    features[i]["image_url"] = image_url
+                    break
+            await db.landing_config.update_one(
+                {"id": config["id"]},
+                {"$set": {"features": features, "updated_at": datetime.now(timezone.utc).isoformat()}}
+            )
+        elif image_type == "testimonial" and item_id:
+            testimonials = config.get("testimonials", [])
+            for i, t in enumerate(testimonials):
+                if t["id"] == item_id:
+                    testimonials[i]["image_url"] = image_url
+                    break
+            await db.landing_config.update_one(
+                {"id": config["id"]},
+                {"$set": {"testimonials": testimonials, "updated_at": datetime.now(timezone.utc).isoformat()}}
+            )
+        elif image_type == "location" and item_id:
+            locations = config.get("locations", [])
+            for i, loc in enumerate(locations):
+                if loc["id"] == item_id:
+                    locations[i]["image_url"] = image_url
+                    break
+            await db.landing_config.update_one(
+                {"id": config["id"]},
+                {"$set": {"locations": locations, "updated_at": datetime.now(timezone.utc).isoformat()}}
+            )
+    
+    await log_activity("uploaded", "landing_image", image_type, current_user, f"Uploaded {image_type} image")
+    
+    return {"image_url": image_url, "filename": filename, "type": image_type}
+
 @api_router.get("/uploads/{filename}")
 async def get_uploaded_file(filename: str):
     """Serve uploaded files"""
