@@ -1128,7 +1128,7 @@ const LandingPage = () => {
 
           <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-sm text-slate-400">
-              © {new Date().getFullYear()} Eswatini Seals Swim Academy. All rights reserved.
+              © {new Date().getFullYear()} {config?.hero?.academy_name || 'Eswatini Seals'} {config?.hero?.academy_subtitle || 'Swim Academy'}. All rights reserved.
             </p>
             <div className="flex gap-4">
               <a href={config?.contact?.facebook || 'https://facebook.com'} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">
