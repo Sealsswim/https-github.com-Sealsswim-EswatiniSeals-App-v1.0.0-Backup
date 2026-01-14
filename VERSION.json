@@ -1,35 +1,51 @@
 {
-  "version": "1.1.0",
-  "release": "v1.1 - Landing Page + Enrollment Flow",
+  "version": "1.1.1",
+  "release": "v1.1.1 - Hero Section Editability",
   "status": "LOCKED",
-  "locked_at": "2026-01-13T20:55:00Z",
-  "previous_version": "1.0.0",
+  "locked_at": "2026-01-14T15:40:00Z",
+  "previous_version": "1.1.0",
+  "changelog": {
+    "1.1.1": "Added full hero section editability (academy name, tagline, description, stats, CTAs, logo)",
+    "1.1.0": "Landing page + guided enrollment flow",
+    "1.0.0": "Initial v1.0 release"
+  },
   "features": {
     "landing_page": {
       "status": "complete",
       "editable_sections": [
+        "hero (NEW: academy name, badge, headline, description, stats, CTAs, logo)",
         "programs",
         "locations", 
         "testimonials",
         "features",
-        "contact",
-        "hero_stats"
+        "contact"
       ],
       "admin_edit_mode": true
+    },
+    "hero_fields": {
+      "academy_name": "Eswatini Seals",
+      "academy_subtitle": "Swim Academy",
+      "badge_text": "Eswatini's Premier Swim Academy",
+      "headline_line1": "Drowning Prevention &",
+      "headline_line2": "Water Safety",
+      "description": "Editable description text",
+      "cta_primary_label": "Enroll Now",
+      "cta_secondary_label": "Contact Us",
+      "stats": {
+        "students": "500+",
+        "students_label": "Students Trained",
+        "schools": "15+",
+        "schools_label": "Partner Schools",
+        "locations": "4",
+        "locations_label": "Locations"
+      },
+      "logo_url": "Optional custom logo"
     },
     "enrollment_flow": {
       "status": "complete",
       "deep_links": true,
       "program_context_preserved": true,
       "redirect_after_login": true
-    },
-    "api_endpoints": {
-      "landing_config": "GET/PUT /api/landing/config",
-      "programs": "PUT /api/landing/programs/{id}",
-      "locations": "PUT /api/landing/locations/{id}",
-      "testimonials": "POST/PUT/DELETE /api/landing/testimonials",
-      "features": "PUT /api/landing/features/{id}",
-      "enrollments": "POST/GET /api/enrollments"
     }
   },
   "deployment": {
@@ -38,59 +54,8 @@
     "dashboard_path": "/dashboard",
     "live_app_url_env": "REACT_APP_LIVE_APP_URL"
   },
-  "programs": {
-    "holiday": {
-      "name": "Holiday Program",
-      "fee": "E845",
-      "duration": "4 weeks",
-      "schedule": "9:00am – 11:00am"
-    },
-    "saturday": {
-      "name": "Saturday Program", 
-      "fee": "E580",
-      "duration": "4 weeks",
-      "schedule": "9:00am – 10:00am"
-    },
-    "adult": {
-      "name": "Adult Learn-to-Swim",
-      "fee": "E650",
-      "duration": "10 sessions",
-      "schedule": "7:30am – 8:30am (Flexible)"
-    }
-  },
-  "locations": {
-    "mbabane": {
-      "name": "Mbabane Pool",
-      "address": "Sidwashini Private Pool",
-      "phone": "7681 7515"
-    },
-    "manzini": {
-      "name": "Manzini Pool",
-      "address": "Manzini Club",
-      "schedule": "Mon–Sat, 9am–5pm"
-    },
-    "ezulwini": {
-      "name": "Ezulwini Pool",
-      "address": "Cuddle Puddle Hotsprings",
-      "schedule": "Mon–Sun, 7am–5pm"
-    },
-    "nhlangano": {
-      "name": "Nhlangano Pool",
-      "address": "Shingili Plass",
-      "schedule": "Saturdays, 8am–2pm"
-    }
-  },
   "credentials": {
     "admin": "admin@eswatiniseals.com / admin123",
     "parent": "parent@eswatiniseals.com / parent123"
-  },
-  "files_modified": [
-    "/app/frontend/src/pages/LandingPage.jsx",
-    "/app/frontend/src/pages/ProgramEnrollment.jsx",
-    "/app/frontend/src/pages/Login.jsx",
-    "/app/frontend/src/App.js",
-    "/app/frontend/src/lib/api.js",
-    "/app/frontend/.env",
-    "/app/backend/server.py"
-  ]
+  }
 }
