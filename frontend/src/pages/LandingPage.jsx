@@ -1398,6 +1398,230 @@ const LandingPage = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Edit Hero Dialog */}
+      <Dialog open={editingHero} onOpenChange={setEditingHero}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Hero Section</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {/* Academy Name & Subtitle */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Academy Name</Label>
+                <Input 
+                  value={config?.hero?.academy_name || ''} 
+                  onChange={(e) => setConfig({ 
+                    ...config, 
+                    hero: { ...config?.hero, academy_name: e.target.value } 
+                  })}
+                  placeholder="Eswatini Seals"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Academy Subtitle</Label>
+                <Input 
+                  value={config?.hero?.academy_subtitle || ''} 
+                  onChange={(e) => setConfig({ 
+                    ...config, 
+                    hero: { ...config?.hero, academy_subtitle: e.target.value } 
+                  })}
+                  placeholder="Swim Academy"
+                />
+              </div>
+            </div>
+
+            {/* Badge Text */}
+            <div className="space-y-2">
+              <Label>Badge Text (above headline)</Label>
+              <Input 
+                value={config?.hero?.badge_text || ''} 
+                onChange={(e) => setConfig({ 
+                  ...config, 
+                  hero: { ...config?.hero, badge_text: e.target.value } 
+                })}
+                placeholder="Eswatini's Premier Swim Academy"
+              />
+            </div>
+
+            {/* Headline */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Headline Line 1</Label>
+                <Input 
+                  value={config?.hero?.headline_line1 || ''} 
+                  onChange={(e) => setConfig({ 
+                    ...config, 
+                    hero: { ...config?.hero, headline_line1: e.target.value } 
+                  })}
+                  placeholder="Drowning Prevention &"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Headline Line 2 (highlighted)</Label>
+                <Input 
+                  value={config?.hero?.headline_line2 || ''} 
+                  onChange={(e) => setConfig({ 
+                    ...config, 
+                    hero: { ...config?.hero, headline_line2: e.target.value } 
+                  })}
+                  placeholder="Water Safety"
+                />
+              </div>
+            </div>
+
+            {/* Description */}
+            <div className="space-y-2">
+              <Label>Description Text</Label>
+              <Textarea 
+                value={config?.hero?.description || ''} 
+                onChange={(e) => setConfig({ 
+                  ...config, 
+                  hero: { ...config?.hero, description: e.target.value } 
+                })}
+                placeholder="Developing confident swimmers through professional instruction..."
+                rows={3}
+              />
+            </div>
+
+            {/* CTA Buttons */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Primary Button Label</Label>
+                <Input 
+                  value={config?.hero?.cta_primary_label || ''} 
+                  onChange={(e) => setConfig({ 
+                    ...config, 
+                    hero: { ...config?.hero, cta_primary_label: e.target.value } 
+                  })}
+                  placeholder="Enroll Now"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Secondary Button Label</Label>
+                <Input 
+                  value={config?.hero?.cta_secondary_label || ''} 
+                  onChange={(e) => setConfig({ 
+                    ...config, 
+                    hero: { ...config?.hero, cta_secondary_label: e.target.value } 
+                  })}
+                  placeholder="Contact Us"
+                />
+              </div>
+            </div>
+
+            {/* Stats */}
+            <div className="border-t pt-4">
+              <Label className="text-base font-semibold">Statistics</Label>
+              <div className="grid grid-cols-3 gap-4 mt-3">
+                <div className="space-y-2">
+                  <Label className="text-xs">Students Count</Label>
+                  <Input 
+                    value={config?.hero?.stats?.students || ''} 
+                    onChange={(e) => setConfig({ 
+                      ...config, 
+                      hero: { 
+                        ...config?.hero, 
+                        stats: { ...config?.hero?.stats, students: e.target.value } 
+                      } 
+                    })}
+                    placeholder="500+"
+                  />
+                  <Input 
+                    value={config?.hero?.stats?.students_label || ''} 
+                    onChange={(e) => setConfig({ 
+                      ...config, 
+                      hero: { 
+                        ...config?.hero, 
+                        stats: { ...config?.hero?.stats, students_label: e.target.value } 
+                      } 
+                    })}
+                    placeholder="Students Trained"
+                    className="text-xs"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs">Schools Count</Label>
+                  <Input 
+                    value={config?.hero?.stats?.schools || ''} 
+                    onChange={(e) => setConfig({ 
+                      ...config, 
+                      hero: { 
+                        ...config?.hero, 
+                        stats: { ...config?.hero?.stats, schools: e.target.value } 
+                      } 
+                    })}
+                    placeholder="15+"
+                  />
+                  <Input 
+                    value={config?.hero?.stats?.schools_label || ''} 
+                    onChange={(e) => setConfig({ 
+                      ...config, 
+                      hero: { 
+                        ...config?.hero, 
+                        stats: { ...config?.hero?.stats, schools_label: e.target.value } 
+                      } 
+                    })}
+                    placeholder="Partner Schools"
+                    className="text-xs"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs">Locations Count</Label>
+                  <Input 
+                    value={config?.hero?.stats?.locations || ''} 
+                    onChange={(e) => setConfig({ 
+                      ...config, 
+                      hero: { 
+                        ...config?.hero, 
+                        stats: { ...config?.hero?.stats, locations: e.target.value } 
+                      } 
+                    })}
+                    placeholder="4"
+                  />
+                  <Input 
+                    value={config?.hero?.stats?.locations_label || ''} 
+                    onChange={(e) => setConfig({ 
+                      ...config, 
+                      hero: { 
+                        ...config?.hero, 
+                        stats: { ...config?.hero?.stats, locations_label: e.target.value } 
+                      } 
+                    })}
+                    placeholder="Locations"
+                    className="text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Logo URL */}
+            <div className="border-t pt-4">
+              <div className="space-y-2">
+                <Label>Logo Image URL (optional)</Label>
+                <Input 
+                  value={config?.logo_url || ''} 
+                  onChange={(e) => setConfig({ 
+                    ...config, 
+                    logo_url: e.target.value,
+                    hero: { ...config?.hero, logo_url: e.target.value }
+                  })}
+                  placeholder="https://example.com/logo.png"
+                />
+                <p className="text-xs text-slate-500">Leave empty to use default wave icon</p>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingHero(false)}>Cancel</Button>
+            <Button onClick={() => saveHero({ ...config?.hero, logo_url: config?.logo_url })} disabled={saving}>
+              {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Save
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
