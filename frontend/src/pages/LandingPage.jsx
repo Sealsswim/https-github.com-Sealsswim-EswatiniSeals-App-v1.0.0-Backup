@@ -271,6 +271,20 @@ const LandingPage = () => {
     }
   };
 
+  const saveHero = async (heroData) => {
+    setSaving(true);
+    try {
+      await landingAPI.updateConfig({ hero: heroData, logo_url: heroData.logo_url });
+      await loadConfig();
+      setEditingHero(false);
+      toast.success('Hero section updated successfully');
+    } catch (error) {
+      toast.error('Failed to update hero section');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const filteredPrograms = config?.programs?.filter(program => {
     if (locationFilter === 'all') return true;
     return program.locations?.includes(locationFilter);
