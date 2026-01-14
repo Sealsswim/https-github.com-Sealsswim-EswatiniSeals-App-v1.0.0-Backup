@@ -328,8 +328,8 @@ const LandingPage = () => {
                 )}
               </div>
               <div className="hidden sm:block">
-                <h1 className="font-heading font-bold text-primary text-lg leading-tight">Eswatini Seals</h1>
-                <p className="text-xs text-slate-500">Swim Academy</p>
+                <h1 className="font-heading font-bold text-primary text-lg leading-tight">{config?.hero?.academy_name || 'Eswatini Seals'}</h1>
+                <p className="text-xs text-slate-500">{config?.hero?.academy_subtitle || 'Swim Academy'}</p>
               </div>
             </div>
 
