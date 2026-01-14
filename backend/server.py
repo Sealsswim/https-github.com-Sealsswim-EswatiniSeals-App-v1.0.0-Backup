@@ -3223,12 +3223,21 @@ async def get_landing_config():
                 "tiktok": "https://tiktok.com/@eswatiniseals"
             },
             "hero": {
-                "tagline": "Drowning Prevention & Water Safety",
-                "subtitle": "Developing confident swimmers through professional instruction. Join thousands of families who trust Eswatini Seals for quality swimming education.",
+                "academy_name": "Eswatini Seals",
+                "academy_subtitle": "Swim Academy",
+                "badge_text": "Eswatini's Premier Swim Academy",
+                "headline_line1": "Drowning Prevention &",
+                "headline_line2": "Water Safety",
+                "description": "Developing confident swimmers through professional instruction. Join thousands of families who trust Eswatini Seals for quality swimming education and drowning prevention.",
+                "cta_primary_label": "Enroll Now",
+                "cta_secondary_label": "Contact Us",
                 "stats": {
                     "students": "500+",
+                    "students_label": "Students Trained",
                     "schools": "15+",
-                    "locations": "4"
+                    "schools_label": "Partner Schools",
+                    "locations": "4",
+                    "locations_label": "Locations"
                 }
             },
             "logo_url": None,
